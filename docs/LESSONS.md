@@ -75,6 +75,14 @@ File này **tự lớn lên theo thời gian**. Người hoặc AI sửa lỗi x
 
 **Vì sao.** PR C thêm băng tự duyệt cạnh `ChatHeader` với cùng `key={activeId}` → `ChatHeader` bị vẽ lặp hàng chục lần, khung tin nhắn còn cao 0 px; e2e báo "thanh thư mục chặn nút bấm" — trông như lỗi chồng lớp, nguyên nhân thật là trùng key (cảnh báo của React không hiện trong e2e).
 
+### 1.5. Ô nhập mới (composer) phải có đủ mọi cách đưa ngữ cảnh vào như ô nhập chính
+
+**Quy tắc.** Làm một ô nhập để gửi tin / file / ảnh / video ở chỗ mới thì đối chiếu với ô nhập chính của trang Chat, đủ từng cách đưa ngữ cảnh vào: **đính kèm**, **giọng nói** VÀ **chọn thư mục (Add folder)**. Thiếu cách nào thì phải là quyết định có ghi lý do, không phải do quên. Test của ô mới kiểm từng cách đó.
+
+**Vì sao.** Ô "Cuộc trò chuyện mới trong dự án" ở trang Dự án dùng lại `Composer` nên có đính kèm + giọng nói, nhưng thanh thư mục (`CodeBar`) nằm ngoài `Composer` nên bị thiếu. Không được cấp quyền thư mục, trợ lý phải đề xuất **ghi nhớ đường dẫn dự án** để thay thế. Trí nhớ không phải là quyền, nên lần sau trợ lý vẫn không đọc được thư mục đó. Phát hiện khi dùng thật (2026-11-30).
+
+**Mẫu có sẵn.** Ô nhập chính: `Composer` + `CodeBar` trong `src/renderer/src/features/chat/components/` (thư mục chính, quyền sửa có hộp xác nhận, thư mục phụ).
+
 ---
 
 ## 2. Quyền & an toàn
