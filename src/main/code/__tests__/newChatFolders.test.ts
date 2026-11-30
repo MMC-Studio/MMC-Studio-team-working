@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -195,6 +196,30 @@ describe('chọn nhanh (usedFolder) — main tính lại danh sách lúc tạo c
     symlinkSync(dir('elsewhere'), p, 'junction')
     await expect(folders.create('free', projectId, { usedFolder: p })).rejects.toThrow('folder_is_link')
     expect(conversations.list().filter((c) => c.cwd === p)).toHaveLength(1) // chỉ cuộc cũ
+  })
+
+  it('thư mục CHA nay là junction → folder_is_link', async () => {
+    const parent = join(base, 'parent')
+    const p = join(parent, 'proj')
+    mkdirSync(p, { recursive: true })
+    usedIn(projectId, p, 1)
+    rmSync(parent, { recursive: true })
+    mkdirSync(join(base, 'elsewhere', 'proj'), { recursive: true })
+    symlinkSync(join(base, 'elsewhere'), parent, 'junction')
+    await expect(folders.create('free', projectId, { usedFolder: p })).rejects.toThrow('folder_is_link')
+  })
+
+  // Lỗi đã gặp trên CI: thư mục tạm của runner là tên ngắn 8.3 (C:UsersRUNNER~1…) → so chữ với realpath báo nhầm "lối tắt".
+  it.runIf(process.platform === 'win32')('đường dẫn lưu dạng tên ngắn 8.3 / khác hoa thường (không có junction) → vẫn tạo được', async () => {
+    const p = dir('Thu Muc Dai Ten')
+    // windowsVerbatimArguments: để cmd nhận đúng dấu ngoặc kép (Node mặc định escape thành \").
+    const short = spawnSync('cmd', ['/d', '/c', `for %I in ("${p}") do @echo %~sI`], { encoding: 'utf8', windowsVerbatimArguments: true }).stdout.trim()
+    expect(short).not.toContain('"')
+    const variants = [p.toUpperCase(), ...(short && short !== p ? [short] : [])]
+    for (const [i, variant] of variants.entries()) {
+      usedIn(projectId, variant, 10 + i)
+      expect((await folders.create('free', projectId, { usedFolder: variant })).cwd).toBe(variant)
+    }
   })
 
   it('thư mục cũ không còn → folder_missing', async () => {

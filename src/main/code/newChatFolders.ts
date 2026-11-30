@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { realpath, stat } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { lstat, stat } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import type { ChatMode } from '@shared/ai'
 import type { Conversation } from '@shared/types'
 import { PROJECT_USED_FOLDERS_MAX, type NewChatFolder, type ProjectFolderPick, type ProjectUsedFolder } from '@shared/projects'
@@ -19,13 +19,28 @@ export type NewChatFoldersDeps = {
   log?(message: string): void
   newId?(): string
   isDirectory?(path: string): Promise<boolean>
-  realpath?(path: string): Promise<string>
+  /** Thư mục hoặc một thư mục cha là junction / symlink? (mặc định: `lstat` từng cấp). */
+  passesThroughLink?(path: string): Promise<boolean>
 }
 
 type Pick = { owner: string; projectId: string; path: string }
 
-const sameOnDisk = (a: string, b: string): boolean =>
-  process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b)
+/**
+ * Đường dẫn có đi qua junction / symlink nào không (chính nó hoặc thư mục cha) — hỏi từng cấp bằng `lstat`.
+ * KHÔNG so chuỗi với `realpath`: trên Windows `realpath` đổi tên ngắn 8.3 (`RUNNER~1`) sang tên dài, khác hoa thường…
+ * nên so chữ báo nhầm "là lối tắt" cho thư mục bình thường (LESSONS 2.1).
+ */
+export async function passesThroughLink(path: string): Promise<boolean> {
+  let current = resolve(path)
+  for (;;) {
+    const info = await lstat(current).catch(() => null)
+    if (!info) return true // không đọc được một cấp → coi như không an toàn
+    if (info.isSymbolicLink()) return true // Node báo junction trên Windows cũng là symbolic link
+    const parent = dirname(current)
+    if (parent === current) return false
+    current = parent
+  }
+}
 
 /**
  * Thư mục cho cuộc SẮP tạo từ ô nhập ở trang Dự án. Renderer không bao giờ gửi đường dẫn tuỳ ý:
@@ -37,12 +52,12 @@ export class NewChatFolders {
   private readonly picks = new Map<string, Pick>()
   private readonly newId: () => string
   private readonly isDirectory: (path: string) => Promise<boolean>
-  private readonly realpath: (path: string) => Promise<string>
+  private readonly passesThroughLink: (path: string) => Promise<boolean>
 
   constructor(private readonly deps: NewChatFoldersDeps) {
     this.newId = deps.newId ?? randomUUID
     this.isDirectory = deps.isDirectory ?? (async (p) => (await stat(p).catch(() => null))?.isDirectory() ?? false)
-    this.realpath = deps.realpath ?? ((p) => realpath(p))
+    this.passesThroughLink = deps.passesThroughLink ?? passesThroughLink
   }
 
   /** Danh sách chọn nhanh: tối đa 5, kèm thư mục còn tồn tại không (không còn → hiện nhưng không chọn được). */
@@ -82,8 +97,7 @@ export class NewChatFolders {
     if (!used.some((f) => f.path === path)) throw new Error('folder_not_used')
     if (!(await this.isDirectory(path))) throw new Error('folder_missing')
     // Thư mục cũ nay là junction / symlink trỏ chỗ khác → không cấp lại theo tên cũ; người dùng chọn lại trong hộp thoại.
-    const real = await this.realpath(path).catch(() => null)
-    if (!real || !sameOnDisk(real, path)) throw new Error('folder_is_link')
+    if (await this.passesThroughLink(path)) throw new Error('folder_is_link')
     return path
   }
 

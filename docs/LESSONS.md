@@ -93,6 +93,10 @@ File này **tự lớn lên theo thời gian**. Người hoặc AI sửa lỗi x
 
 **Vì sao.** Một junction trong thư mục dự án có thể trỏ ra ngoài; so chuỗi thì vẫn "nằm trong" → lọt (#47).
 
+**Ngược lại: muốn biết "thư mục này có phải lối tắt không" thì đừng so chuỗi `realpath(p)` với `p`.** Trên Windows `realpath` đổi tên ngắn 8.3 (`C:\Users\RUNNER~1\…`) sang tên dài, nên thư mục bình thường cũng bị báo nhầm là junction. Lỗi này chỉ lộ trên CI (thư mục tạm của runner là tên 8.3), máy dev không thấy (#63). Hỏi thẳng từng cấp bằng `lstat(...).isSymbolicLink()` (Node coi junction là symbolic link); test có ca tên 8.3 thật (`for %I in ("…") do @echo %~sI`, gọi `cmd` qua `spawnSync` với `windowsVerbatimArguments: true`).
+
+**Mẫu có sẵn.** `passesThroughLink` trong `src/main/code/newChatFolders.ts` + test 8.3 trong `newChatFolders.test.ts`.
+
 ### 2.2. Phát hiện OAuth: đừng chỉ dựa vào mã 401
 
 **Quy tắc.** Chỉ coi một MCP server là "cần OAuth" khi trả 401/403 **kèm** `WWW-Authenticate: Bearer … resource_metadata=…`. 401 trơn → cảnh báo "có thể cần đăng nhập" nhưng vẫn cho thử.
