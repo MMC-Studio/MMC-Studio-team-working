@@ -47,6 +47,8 @@
 | #54 | Các mức quyền thêm **C**: sửa file không hỏi lại suốt phiên (tự duyệt có hoàn tác 7 ngày) + sửa "App chặn" nhầm Edit trên file CRLF |
 | #55 | Các mức quyền thêm **D**: thư mục phụ (tối đa 3 / cuộc, chỉ đọc mặc định, sửa luôn hỏi) |
 | #56 | Phát hành 0.6.0 |
+| #58, #59, #60 | A0.1 — tách `bootstrap()` ra `src/main/boot/`, tách types / ipc / preload theo nhóm — test tay 2026-11-30 ổn |
+| #63 | Add folder cho ô nhập ở trang Dự án (pickId dùng một lần, chọn nhanh thư mục đã dùng, chip "Cần chọn lại" / "Không còn tồn tại", nháp ghi xuống đĩa ngay) — test tay 2026-11-30 ổn (8 bước phần sửa) |
 
 ## Đang làm — 3 dev (bắt đầu 2026-11-26)
 Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: `CONTRIBUTING.md` → Làm việc song song; tài liệu giao việc: `docs/tasks/`. Trước khi tạo nhánh có migration Drizzle, ghi số migration sẽ dùng vào mục của mình (số cuối đã dùng: `0017`).
@@ -57,7 +59,7 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 - **A0.1b `refactor/a0.1b-split-api`** (đang review): `types.ts`, `ipc.ts` và preload tách theo 4 nhóm `common` (chung) / `assistant` (A) / `team` (B) / `integrations` (C), mỗi tầng một thư mục: `src/shared/api/`, `src/shared/ipc/`, `src/preload/api/` (thêm `subscribe.ts`). `types.ts` và `ipc.ts` chỉ còn gộp lại, nên import cũ không đổi. Tách bằng script, chỉ di chuyển dòng: mọi dòng cũ có mặt ở file mới, trừ 4 dòng đầu file / khai báo được thay. Riêng 3 comment bị dồn trước `actionLog` được trả về đúng `schedules` / `commands`. Kênh nằm theo namespace preload dùng nó, ví dụ `settings:getWorkday` thuộc `team`, `memory:suggest` thuộc `team`, `folderAccess:respond` thuộc `assistant`. Test `src/shared/__tests__/ipc.test.ts` kiểm 3 điều: không khoá nào ở hai nhóm, không trùng tên kênh, và 263 kênh có trước khi tách vẫn giữ nguyên tên (`ipc-channels.before-split.json`).
 - **A0.1 xong (2026-11-30):** #58, #59 (skill `add-feature-module` trỏ sang `src/main/boot/`), #60 đã merge. Chủ dự án test tay trên #60 ngày 2026-11-30: ổn. `main` sau merge: lint / typecheck / test đều mã thoát 0.
 - Dev B / Dev C thêm kiểu API, kênh IPC, preload vào file của nhóm mình (`src/shared/api/<nhóm>.ts`, `src/shared/ipc/<nhóm>.ts`, `src/preload/api/<nhóm>.ts`), không sửa `types.ts` / `ipc.ts` / `preload/index.ts` (chỉ gộp lại). Khởi tạo dịch vụ mới: file của mảng trong `src/main/boot/`.
-- **Add folder cho ô nhập ở trang Dự án — `feat/project-composer-folder`** (kế hoạch duyệt 2026-11-30 kèm sửa của chủ dự án; bài học 1.5): chờ test tay.
+- **Add folder cho ô nhập ở trang Dự án — `feat/project-composer-folder`** (#63, đã merge 2026-11-30; kế hoạch duyệt 2026-11-30 kèm sửa của chủ dự án; bài học 1.5): **xong** — test tay 2026-11-30 ổn, cả 8 bước phần sửa sau test tay.
   - Thư mục gắn theo **từng cuộc**, không gắn cả dự án. Nút thư mục cạnh nút đính kèm: "Chọn thư mục…" (hộp thoại) + "Đã dùng trong dự án này" (tối đa 5, không tính cuộc do lịch hẹn tạo, thư mục không còn → mờ, không chọn được). Chip trên ô chữ: mặc định Chỉ đọc, tick "Cho phép sửa" qua hộp xác nhận (`WriteConfirmDialog` — tách từ `CodeBar`, dùng chung), × bỏ. Chọn nhanh KHÔNG mang theo quyền sửa của cuộc cũ.
   - Renderer không gửi đường dẫn tuỳ ý: `code:pickFolderForNew` → `pickId` ngẫu nhiên, dùng 1 lần, gắn tài khoản + dự án, chỉ trong bộ nhớ (mất khi đóng app); `conversations:create` nhận `folder: { pickId } | { usedFolder }` (+ `write`). `usedFolder` → main tính lại danh sách lúc tạo cuộc; không có → `folder_not_used`; thư mục nay là junction / symlink trỏ chỗ khác → `folder_is_link`. Kiểm xong mới tạo cuộc, cấp bằng đúng `grantFolder` của thẻ trợ lý xin quyền; cấp lỗi → xoá cuộc vừa tạo. `NewChatFolders` (`src/main/code/newChatFolders.ts`).
   - Nháp (bài học 1.1): thư mục đang chọn giữ theo dự án + tài khoản (localStorage). Mở lại app → `pickId` hết hạn → báo "chọn lại", chữ đang gõ vẫn giữ (Composer chỉ xoá nháp khi tạo cuộc thành công).
@@ -70,6 +72,7 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 - **B0.1** cầu dữ liệu team cho trợ lý (`docs/tasks/b0.1-team-data-bridge.md`) — **bắt đầu được (A0.1 đã merge 2026-11-30)**: kênh `teamData:*` thêm vào `src/shared/ipc/team.ts`, kiểu vào `src/shared/api/team.ts`, preload vào `src/preload/api/team.ts`. Bước 1 (`teamData.ts`, `teamMetrics.ts` + test) làm trước được.
 
 ### Đang làm — Dev C (@duonghoan285205-lgtm)
+- **Trạng thái 2026-11-30 (Dev A ghi theo yêu cầu chủ dự án):** #61 (C0.1a) **chờ rebase lên `main` + sửa theo review** — Trung bình: rebase + CI xanh; khi Giảm chuyển động vẫn phải thấy app đang tải (vòng xoay / chỉ báo đang tải không đứng im), kèm test. Nhẹ: ảnh tối của dòng "Giảm chuyển động", mục PROGRESS "chờ mở PR" → "#61, đang review", comment `devOnlyFeatures`, chữ "đếm số" trong mô tả, tên test "bị từ chối ở IPC".
 - **C0.1** bộ giao diện chung (`docs/tasks/c0.1-ui-kit.md`) — bắt đầu được ngay, chia C0.1a / C0.1b.
 
 ## Các mức quyền thêm — đang làm
