@@ -32,7 +32,7 @@ describe('cài đặt giao diện — trường motion (Giảm chuyển động)
     expect(settings.get('appearance', appearanceSchema, DEFAULT_APPEARANCE).motion).toBe('reduce')
   })
 
-  it('giá trị lạ bị từ chối ở IPC (zod)', () => {
+  it('appearanceSchema từ chối giá trị motion lạ', () => {
     expect(appearanceSchema.safeParse({ theme: 'dark', accent: 'blue', motion: 'slow' }).success).toBe(false)
   })
 })

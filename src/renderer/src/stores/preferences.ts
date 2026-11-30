@@ -35,7 +35,10 @@ export function resolveReduceMotion(motion: Appearance['motion'], systemReduce: 
   return motion === 'reduce' || (motion === 'system' && systemReduce)
 }
 
-/** Đang giảm chuyển động? Thành phần dùng để bỏ hiệu ứng chạy bằng JS (vd số đếm lên). */
+/**
+ * Đang giảm chuyển động? Thành phần dùng để bỏ hiệu ứng chạy bằng JS (vd số đếm lên).
+ * Chưa có chỗ nào gọi: để sẵn cho StatCard (số đếm lên) ở C0.1b.
+ */
 export function isMotionReduced(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduce'
 }
