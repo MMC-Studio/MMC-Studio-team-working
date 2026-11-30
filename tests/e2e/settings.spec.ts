@@ -158,6 +158,23 @@ test('Giảm chuyển động (C0.1a): cả app đổi trong 1 giây, mũi tên 
   await expect(html).toHaveAttribute('data-motion', 'reduce', FAST)
   await expect(option('reduce')).toHaveAttribute('aria-checked', 'true')
   expect(await transitionMs()).toBeLessThan(1) // mọi transition trong app gần 0
+  // Ngoại lệ: chỉ báo đang tải vẫn chạy mãi (vòng xoay chậm lại), không thành icon tĩnh.
+  const loadingAnim = await page.evaluate(() =>
+    ['animate-spin', 'animate-pulse'].map((cls) => {
+      const el = document.createElement('span')
+      el.className = cls
+      document.body.appendChild(el)
+      const s = getComputedStyle(el)
+      const out = { name: s.animationName, iter: s.animationIterationCount, ms: parseFloat(s.animationDuration) * 1000 }
+      el.remove()
+      return out
+    })
+  )
+  for (const a of loadingAnim) {
+    expect(a.name).not.toBe('none')
+    expect(a.iter).toBe('infinite')
+    expect(a.ms).toBeGreaterThanOrEqual(1000)
+  }
 
   // Bàn phím: mũi tên sang mục kế, focus đi theo.
   await option('reduce').focus()
@@ -176,7 +193,12 @@ test('Giảm chuyển động (C0.1a): cả app đổi trong 1 giây, mũi tên 
 
   await option('reduce').click()
   expect(await external('settings', 'getAppearance')).toMatchObject({ motion: 'reduce' })
-  await page.screenshot({ path: 'test-results/settings-motion.png' })
+  for (const theme of ['light', 'dark'] as const) {
+    await page.getByTestId(`theme-${theme}`).click()
+    await expect(html).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/, FAST)
+    await page.screenshot({ path: `test-results/settings-motion-${theme}.png` })
+  }
+  await page.getByTestId('theme-system').click()
   await option('system').click()
   await page.keyboard.press('Escape')
 })

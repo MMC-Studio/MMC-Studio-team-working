@@ -75,6 +75,20 @@
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
+/*
+ * Ngoại lệ: chỉ báo "đang tải" vẫn chạy khi giảm chuyển động. Nếu đứng im, người dùng không biết
+ * app còn đang làm (vòng xoay thành icon tĩnh). Vòng xoay quay chậm lại (xoay tại chỗ, không di
+ * chuyển trên màn hình). Nhấp nháy chỉ đổi độ mờ, không có chuyển động, nên giữ nguyên nhịp.
+ * Chọn lọc cụ thể hơn quy tắc `*` ở trên nên thắng dù cả hai đều !important.
+ */
+[data-motion='reduce'] .animate-spin {
+  animation-duration: 2s !important;
+  animation-iteration-count: infinite !important;
+}
+[data-motion='reduce'] .animate-pulse {
+  animation-duration: 2s !important;
+  animation-iteration-count: infinite !important;
+}
 
 /* Hiệu ứng chỉ chạy khi KHÔNG giảm chuyển động (vd thẻ nổi khi rê, nút lún khi bấm): `motion-ok:hover:-translate-y-0.5`. */
 @custom-variant motion-ok (&:where([data-motion='full'], [data-motion='full'] *));
