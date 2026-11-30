@@ -50,6 +50,8 @@ File này **tự lớn lên theo thời gian**. Người hoặc AI sửa lỗi x
 - [ ] Nháp lưu trên máy, theo tài khoản như dữ liệu khác. Không gửi nháp lên server / Supabase.
 - [ ] Đối tượng bị xoá → xoá nháp của nó theo. Nháp quá cũ có thể dọn tự động (ghi rõ thời hạn).
 - [ ] Có e2e: gõ dở → chuyển trang / đổi cuộc → quay lại → nội dung còn nguyên; gửi lỗi → nháp còn.
+- [ ] Nháp lưu `localStorage` → gọi `flushStorage()` (`src/renderer/src/lib/flushStorage.ts`) ngay sau khi ghi. Chromium tự ghi xuống đĩa **trễ vài giây**, nên app bị tắt cứng (Ctrl+C ở `npm run dev`, End task, mất điện) trong khoảng đó là mất nháp vừa lưu. Lỗi này chỉ lộ khi test tay (#63: chọn thư mục rồi tắt app → mất). Có e2e tắt cứng ngay sau khi lưu (`taskkill /T /F`), không chỉ `app.close()` (đóng bình thường luôn ghi đủ nên che mất lỗi).
+- [ ] Lựa chọn trong nháp có thể hết hiệu lực sau khi mở lại app (vd id tạm của main) → vẫn HIỆN, đánh dấu "Cần chọn lại" và chặn gửi. Không tự bỏ lựa chọn rồi gửi tiếp như thể người dùng chưa chọn (#63).
 
 **Vì sao.** Team góp ý nhiều lần: đang soạn dở bấm nhầm ra ngoài là mất hết, phải gõ lại. Đây là lỗi làm người dùng bực nhất mà sửa lại rẻ nhất nếu làm ngay từ đầu.
 

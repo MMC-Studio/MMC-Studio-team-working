@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { NewChatFolder } from '@shared/projects'
+import { flushStorage } from '@renderer/lib/flushStorage'
 
 /**
  * Thư mục đang chọn cho cuộc SẮP tạo ở ô nhập của một dự án (bản nháp, LESSONS 1.1): giữ khi đổi trang / tắt app.
@@ -61,6 +62,7 @@ export const useProjectFolderDrafts = create<State>((set, get) => {
     if (!owner) return
     try {
       storage()?.setItem(STORAGE_PREFIX + owner, JSON.stringify(folders))
+      flushStorage()
     } catch {
       // Ổ đầy / bị chặn: lựa chọn vẫn còn trong lúc app mở.
     }

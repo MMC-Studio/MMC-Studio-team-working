@@ -260,3 +260,41 @@ describe('schema conversations:create', () => {
     expect(conversationCreateSchema.parse({ projectId, folder: { usedFolder: 'C:\\x' } }).folder).toEqual({ usedFolder: 'C:\\x', write: false })
   })
 })
+
+describe('check — trạng thái lựa chọn trong nháp (chỉ kiểm, không dùng hết pickId)', () => {
+  it('pickId còn → ok, và vẫn dùng được để tạo cuộc sau khi check', async () => {
+    picked = dir('proj')
+    const res = (await folders.pick(projectId))!
+    expect(await folders.check(projectId, { pickId: res.pickId })).toBe('ok')
+    expect(await folders.check(projectId, { pickId: res.pickId })).toBe('ok')
+    expect((await folders.create('free', projectId, { pickId: res.pickId })).cwd).toBe(picked)
+  })
+
+  it('pickId không còn (mở lại app) / của dự án khác / tài khoản khác → needs_repick', async () => {
+    picked = dir('proj')
+    const res = (await folders.pick(projectId))!
+    expect(await folders.check(projectId, { pickId: '00000000-0000-4000-8000-0000000000aa' })).toBe('needs_repick')
+    expect(await folders.check(otherProjectId, { pickId: res.pickId })).toBe('needs_repick')
+    owner = 'someone-else'
+    expect(await folders.check(projectId, { pickId: res.pickId })).toBe('needs_repick')
+  })
+
+  it('thư mục đã chọn bị xoá → missing (cả pickId lẫn đã dùng)', async () => {
+    picked = dir('proj')
+    const res = (await folders.pick(projectId))!
+    usedIn(projectId, picked, 1)
+    rmSync(picked, { recursive: true })
+    expect(await folders.check(projectId, { pickId: res.pickId })).toBe('missing')
+    expect(await folders.check(projectId, { usedFolder: picked })).toBe('missing')
+  })
+
+  it('đã dùng: còn trong danh sách → ok; không còn trong danh sách / thành junction → needs_repick', async () => {
+    const p = dir('proj')
+    usedIn(projectId, p, 1)
+    expect(await folders.check(projectId, { usedFolder: p })).toBe('ok')
+    expect(await folders.check(projectId, { usedFolder: dir('random') })).toBe('needs_repick')
+    rmSync(p, { recursive: true })
+    symlinkSync(dir('elsewhere'), p, 'junction')
+    expect(await folders.check(projectId, { usedFolder: p })).toBe('needs_repick')
+  })
+})

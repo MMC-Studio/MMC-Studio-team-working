@@ -103,7 +103,11 @@
       "folder_missing": "Thư mục không còn tồn tại. Hãy chọn thư mục khác.",
       "folder_is_link": "Thư mục giờ là lối tắt (junction / symlink) trỏ sang chỗ khác. Hãy chọn lại bằng \"Chọn thư mục…\".",
       "project_not_found": "Không tìm thấy dự án (có thể đã bị xoá).",
-      "unknown": "Không tạo được cuộc trò chuyện kèm thư mục ({{code}})."
-    }
+      "unknown": "Không tạo được cuộc trò chuyện kèm thư mục ({{code}}).",
+      "send_blocked_repick": "Chưa gửi: thư mục đã chọn cần chọn lại (app vừa mở lại). Bấm \"Chọn lại\", hoặc bỏ thư mục nếu không cần.",
+      "send_blocked_missing": "Chưa gửi: thư mục đã chọn không còn tồn tại. Bấm \"Chọn lại\" để chọn thư mục khác, hoặc bỏ thư mục nếu không cần."
+    },
+    "needsRepick": "Cần chọn lại",
+    "repick": "Chọn lại"
   }
 }

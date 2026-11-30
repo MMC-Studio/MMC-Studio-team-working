@@ -82,6 +82,7 @@ export const ASSISTANT_IPC = {
   memoryEvent: 'memory:event',
   codeChooseFolder: 'code:chooseFolder',
   codePickFolderForNew: 'code:pickFolderForNew',
+  codeCheckNewFolder: 'code:checkNewFolder',
   codeSetWrite: 'code:setWrite',
   codeRespond: 'code:respond',
   codeClearFolder: 'code:clearFolder',

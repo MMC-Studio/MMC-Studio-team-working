@@ -1,7 +1,7 @@
 import { dialog, type BrowserWindow } from 'electron'
 import { z } from 'zod'
 import { IPC } from '@shared/ipc'
-import { projectCreateSchema, projectUpdateSchema } from '@shared/projects'
+import { newChatFolderCheckSchema, projectCreateSchema, projectUpdateSchema } from '@shared/projects'
 import { idSchema } from '@shared/schemas'
 import type { NewChatFolders } from '../code/newChatFolders'
 import type { ProjectRepository } from '../projects/repository'
@@ -43,6 +43,7 @@ export function registerProjectsIpc(deps: ProjectsIpcDeps): void {
   // Ô nhập ở trang Dự án: chỉ đọc / chỉ chọn — chưa đổi gì (cấp quyền xảy ra lúc tạo cuộc, conversations:create).
   handle(IPC.projectsUsedFolders, idSchema, (projectId) => deps.folders.used(projectId))
   handle(IPC.codePickFolderForNew, idSchema, (projectId) => deps.folders.pick(projectId))
+  handle(IPC.codeCheckNewFolder, newChatFolderCheckSchema, ({ projectId, folder }) => deps.folders.check(projectId, folder))
   // Xoá dự án: cuộc trò chuyện thành cuộc thường, trí nhớ dự án mất theo → báo cả ba mục.
   // Lịch hẹn của dự án bị tạm dừng → báo cả mục schedules.
   handle(IPC.projectsRemove, idSchema, (id) => repo.remove(id), { changes: ['projects', 'conversations', 'memory', 'schedules'] })

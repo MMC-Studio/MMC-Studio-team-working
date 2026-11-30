@@ -176,6 +176,7 @@ export const assistantApi: AssistantApi = {
   code: {
     chooseFolder: (conversationId) => ipcRenderer.invoke(IPC.codeChooseFolder, conversationId),
     pickFolderForNew: (projectId) => ipcRenderer.invoke(IPC.codePickFolderForNew, projectId),
+    checkNewFolder: (projectId, folder) => ipcRenderer.invoke(IPC.codeCheckNewFolder, { projectId, folder }),
     setWrite: (conversationId, enabled) =>
       ipcRenderer.invoke(IPC.codeSetWrite, { conversationId, enabled }),
     respond: (id, allow, feedback) => ipcRenderer.invoke(IPC.codeRespond, { id, allow, feedback }),

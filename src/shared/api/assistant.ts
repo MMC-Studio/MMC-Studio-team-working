@@ -19,6 +19,7 @@ import type {
   Project,
   ProjectAddFilesResult,
   NewChatFolder,
+  NewChatFolderStatus,
   ProjectFolderPick,
   ProjectUsedFolder,
   ProjectDeleteInfo,
@@ -485,6 +486,8 @@ export interface AssistantApi {
     chooseFolder(conversationId: string): Promise<Conversation | null>
     /** Ô nhập ở trang Dự án: hộp chọn thư mục cho cuộc SẮP tạo → `pickId` dùng một lần (null = huỷ). */
     pickFolderForNew(projectId: string): Promise<ProjectFolderPick | null>
+    /** Thư mục trong nháp của ô nhập dự án còn dùng được không (chỉ kiểm, không cấp quyền / không dùng hết pickId). */
+    checkNewFolder(projectId: string, folder: NewChatFolder): Promise<NewChatFolderStatus>
     setWrite(conversationId: string, enabled: boolean): Promise<Conversation>
     /** Từ chối có thể kèm góp ý → Claude đề xuất bản sửa mới trong cùng lượt. */
     respond(id: string, allow: boolean, feedback?: string): Promise<void>

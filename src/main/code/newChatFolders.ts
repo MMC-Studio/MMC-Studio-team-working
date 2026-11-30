@@ -3,7 +3,7 @@ import { lstat, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import type { ChatMode } from '@shared/ai'
 import type { Conversation } from '@shared/types'
-import { PROJECT_USED_FOLDERS_MAX, type NewChatFolder, type ProjectFolderPick, type ProjectUsedFolder } from '@shared/projects'
+import { PROJECT_USED_FOLDERS_MAX, type NewChatFolder, type NewChatFolderStatus, type ProjectFolderPick, type ProjectUsedFolder } from '@shared/projects'
 
 export type NewChatFoldersDeps = {
   getOwner(): string
@@ -99,6 +99,24 @@ export class NewChatFolders {
     // Thư mục cũ nay là junction / symlink trỏ chỗ khác → không cấp lại theo tên cũ; người dùng chọn lại trong hộp thoại.
     if (await this.passesThroughLink(path)) throw new Error('folder_is_link')
     return path
+  }
+
+  /**
+   * Lựa chọn trong nháp còn dùng được không — CHỈ kiểm, không dùng hết pickId (chip ở ô nhập hiện "Cần chọn lại" /
+   * "Không còn tồn tại", và chặn gửi). Lúc tạo cuộc `resolve` vẫn kiểm lại từ đầu.
+   */
+  async check(projectId: string, folder: NewChatFolder): Promise<NewChatFolderStatus> {
+    if (!this.deps.ownsProject(projectId)) return 'needs_repick'
+    if ('pickId' in folder) {
+      const p = this.picks.get(folder.pickId)
+      if (!p || p.owner !== this.deps.getOwner() || p.projectId !== projectId) return 'needs_repick'
+      return (await this.isDirectory(p.path)) ? 'ok' : 'missing'
+    }
+    const path = folder.usedFolder
+    if (!(await this.isDirectory(path))) return 'missing'
+    if (!this.deps.usedFolders(projectId, PROJECT_USED_FOLDERS_MAX).some((f) => f.path === path)) return 'needs_repick'
+    if (await this.passesThroughLink(path)) return 'needs_repick'
+    return 'ok'
   }
 
   /**

@@ -51,6 +51,11 @@ export interface CommonApi {
     logError(message: string): Promise<void>
     /** Phiên bản, hệ điều hành, đoạn cuối log (đã che đường dẫn/email) cho báo lỗi. */
     bugInfo(): Promise<{ version: string; os: string; logTail: string }>
+    /**
+     * Ghi ngay localStorage xuống đĩa. Chromium tự ghi TRỄ vài giây → app bị tắt cứng (Ctrl+C ở `npm run dev`, End task)
+     * trong khoảng đó là mất nháp vừa lưu. Gọi sau khi lưu nháp.
+     */
+    flushStorage(): Promise<void>
   }
   auth: {
     /** Mở trình duyệt tới link đăng nhập Supabase và chờ mã trả về qua cổng loopback. */

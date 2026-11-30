@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { MAX_ATTACHMENT_UPLOAD_BYTES, MAX_ATTACHMENTS } from '@shared/schemas'
 import type { Attachment, Message, PickAttachmentsResult } from '@shared/types'
 import { api } from '@renderer/lib/api'
+import { flushStorage } from '@renderer/lib/flushStorage'
 
 /**
  * Nháp tin nhắn THEO TỪNG CUỘC: chữ, tin đang trả lời (reply), file đính kèm. Khoá = id cuộc; cuộc mới chưa gửi =
@@ -108,6 +109,7 @@ export const useDrafts = create<DraftsState>((set, get) => {
     if (!owner) return
     try {
       storage()?.setItem(STORAGE_PREFIX + owner, serializeDrafts(drafts, Date.now()))
+      flushStorage()
     } catch {
       // Ổ đầy / bị chặn: nháp vẫn còn trong lúc app mở.
     }

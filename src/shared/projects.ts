@@ -86,6 +86,10 @@ export const newChatFolderSchema = z.union([
 ])
 export type NewChatFolder = z.input<typeof newChatFolderSchema>
 
+/** Lựa chọn trong nháp còn dùng được không: `needs_repick` = pickId đã mất (vd mở lại app) / không còn trong danh sách. */
+export type NewChatFolderStatus = 'ok' | 'needs_repick' | 'missing'
+export const newChatFolderCheckSchema = z.object({ projectId: z.uuid(), folder: newChatFolderSchema })
+
 export const projectNameSchema = z.string().trim().min(1).max(PROJECT_NAME_MAX)
 
 export const projectCreateSchema = z.object({

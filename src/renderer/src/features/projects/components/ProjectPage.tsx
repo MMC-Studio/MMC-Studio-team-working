@@ -93,8 +93,11 @@ function NewChatInProject({ project }: { project: ProjectDetail }) {
   const [mode, setMode] = useState<ChatMode>('free')
   const folder = useProjectFolder(project.id)
   const start = async (send: () => Promise<boolean>): Promise<boolean> => {
+    // Thư mục đã chọn mà chưa dùng được (vd "Cần chọn lại" sau khi mở lại app) → không gửi, giữ chữ.
+    const prepared = await folder.prepare()
+    if (prepared === 'blocked') return false
     try {
-      await useChat.getState().create(mode, project.id, folder.input())
+      await useChat.getState().create(mode, project.id, prepared.folder)
     } catch (err) {
       folder.fail(err)
       return false

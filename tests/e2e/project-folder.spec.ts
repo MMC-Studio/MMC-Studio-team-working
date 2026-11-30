@@ -1,4 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
@@ -16,10 +17,7 @@ let page: Page
 let userData: string
 let folder: string
 
-test.beforeAll(async () => {
-  userData = mkdtempSync(join(tmpdir(), 'mmc-project-folder-e2e-'))
-  folder = mkdtempSync(join(tmpdir(), 'mmc-project-folder-dir-'))
-  writeFileSync(join(folder, 'main.cs'), 'class Main {}')
+async function launch(): Promise<void> {
   app = await electron.launch({
     args: [ROOT],
     env: {
@@ -33,6 +31,13 @@ test.beforeAll(async () => {
   page = await app.firstWindow()
   await waitForStartup(page)
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 820))
+}
+
+test.beforeAll(async () => {
+  userData = mkdtempSync(join(tmpdir(), 'mmc-project-folder-e2e-'))
+  folder = mkdtempSync(join(tmpdir(), 'mmc-project-folder-dir-'))
+  writeFileSync(join(folder, 'main.cs'), 'class Main {}')
+  await launch()
 })
 
 test.afterAll(async () => {
@@ -158,6 +163,105 @@ test('main từ chối đường dẫn tuỳ ý / pickId lạ — renderer khôn
   expect(await create({ usedFolder: userData })).toContain('folder_not_used')
   expect(await create({ pickId: '00000000-0000-4000-8000-0000000000aa' })).toContain('folder_pick_expired')
   expect(await create({ path: folder })).not.toBe('ok')
+})
+
+const conversationCount = (): Promise<number> =>
+  page.evaluate(async () => (await (window as unknown as { api: { conversations: { list(): Promise<unknown[]> } } }).api.conversations.list()).length)
+
+/** Ô nhập dự án sạch → gõ `text` → chọn thư mục (hộp thoại / đã dùng) → tắt app bình thường → mở lại → trang dự án. */
+async function chooseThenRestart(how: 'pick' | 'used', text: string, beforeLaunch?: () => void): Promise<void> {
+  await goTo(page, '#/', box())
+  await openProject()
+  if (await chip().count()) await page.getByTestId('project-folder-clear').click()
+  await projectBox().fill(text)
+  await page.getByTestId('project-folder-add').click()
+  await page.getByTestId(how === 'used' ? 'project-folder-used' : 'project-folder-pick').click()
+  await expect(chip()).toHaveAttribute('data-status', 'ok', FAST)
+  await app.close()
+  beforeLaunch?.()
+  await launch()
+  await goTo(page, '#/', box())
+  await openProject()
+  await expect(projectBox()).toHaveValue(text)
+}
+
+/** Enter khi chip chưa dùng được → KHÔNG gửi: vẫn ở trang dự án, giữ chữ, nhắc chọn lại, không có cuộc mới. */
+async function expectSendBlocked(text: string): Promise<void> {
+  const before = await conversationCount()
+  await projectBox().press('Enter')
+  await expect(page.getByTestId('project-folder-error')).toContainText('Chưa gửi', FAST)
+  await expect(projectBox()).toHaveValue(text)
+  await expect(chip()).toBeVisible()
+  expect(await conversationCount()).toBe(before)
+}
+
+for (const text of ['', 'có chữ']) {
+  const label = text ? 'có gõ chữ' : 'không gõ chữ'
+
+  test(`mở lại app — chọn từ "Đã dùng" (${label}) → chip còn, dùng được${text ? ', gửi bình thường' : ''}`, async () => {
+    await chooseThenRestart('used', text)
+    await expect(chip()).toHaveAttribute('data-path', folder, FAST)
+    await expect(chip()).toHaveAttribute('data-status', 'ok', FAST)
+    await expect(page.getByTestId('project-folder-status')).toHaveCount(0)
+    if (text) expect(await sendFromProject(text)).toContain('quyền: đọc | tools: Read,Grep,Glob]')
+  })
+
+  test(`mở lại app — chọn bằng hộp thoại (${label}) → chip mờ "Cần chọn lại"; ${text ? 'Enter không gửi, ' : ''}Chọn lại → dùng được`, async () => {
+    await chooseThenRestart('pick', text)
+    await expect(chip()).toHaveAttribute('data-status', 'needs_repick', FAST)
+    await expect(page.getByTestId('project-folder-status')).toHaveText('Cần chọn lại')
+    await expect(page.getByTestId('project-folder-write')).toHaveCount(0)
+    if (text) await expectSendBlocked(text)
+    if (!text) {
+      for (const theme of ['light', 'dark'] as const) {
+        if ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== (theme === 'dark')) {
+          await page.getByTestId('theme-toggle').click()
+        }
+        // Chụp khi đổi nền xong hẳn (không chụp giữa hiệu ứng chuyển màu).
+        await expect.poll(() => page.evaluate(() => document.getAnimations().length), FAST).toBe(0)
+        await page.screenshot({ path: `test-results/project-folder-repick-${theme}.png` })
+      }
+      await page.getByTestId('theme-toggle').click()
+    }
+    await page.getByTestId('project-folder-repick').click()
+    await expect(chip()).toHaveAttribute('data-status', 'ok', FAST)
+    await expect(page.getByTestId('project-folder-status')).toHaveCount(0)
+    if (text) expect(await sendFromProject(text)).toContain('quyền: đọc | tools: Read,Grep,Glob]')
+  })
+
+  test(`mở lại app — thư mục đã chọn không còn tồn tại (${label}) → chip mờ "Không còn tồn tại"${text ? ', Enter không gửi' : ''}`, async () => {
+    const moved = `${folder}-tam-doi-ten`
+    try {
+      await chooseThenRestart('used', text, () => renameSync(folder, moved))
+      await expect(chip()).toHaveAttribute('data-status', 'missing', FAST)
+      await expect(page.getByTestId('project-folder-status')).toHaveText('Không còn tồn tại')
+      await expect(page.getByTestId('project-folder-repick')).toBeVisible()
+      if (text) await expectSendBlocked(text)
+    } finally {
+      renameSync(moved, folder)
+    }
+    await page.getByTestId('project-folder-clear').click()
+    await projectBox().fill('')
+  })
+}
+
+// Lỗi test tay #63: chọn thư mục, KHÔNG gửi, tắt app → mở lại: chip mất. Nguyên nhân: Chromium ghi localStorage xuống đĩa
+// trễ vài giây; app bị tắt cứng (Ctrl+C ở `npm run dev`, End task) trong khoảng đó → mất lựa chọn vừa ghi.
+test('chọn thư mục (không gõ chữ) rồi app bị TẮT CỨNG ngay sau đó → mở lại vẫn còn nháp', async () => {
+  await goTo(page, '#/', box())
+  await openProject()
+  if (await chip().count()) await page.getByTestId('project-folder-clear').click()
+  await projectBox().fill('')
+  await page.getByTestId('project-folder-add').click()
+  await page.getByTestId('project-folder-used').click()
+  await expect(chip()).toBeVisible(FAST)
+  await page.waitForTimeout(1_000)
+  execFileSync('taskkill', ['/pid', String(app.process().pid), '/T', '/F'])
+  await new Promise((r) => setTimeout(r, 3_000))
+  await launch()
+  await goTo(page, '#/', box())
+  await openProject()
+  await expect(chip()).toHaveAttribute('data-path', folder, FAST)
 })
 
 test('ảnh sáng / tối: ô nhập dự án có thư mục + menu chọn nhanh', async () => {
