@@ -85,5 +85,29 @@
   "errors": {
     "project_not_found": "This project no longer exists.",
     "generic": "Could not save. Try again."
+  },
+  "folder": {
+    "add": "Add a folder to the new chat",
+    "pick": "Choose folder…",
+    "used": "Used in this project",
+    "missing": "No longer exists: {{path}}",
+    "missingShort": "No longer exists",
+    "readOnly": "Read only",
+    "writeOn": "Can edit files",
+    "remove": "Remove folder {{name}}",
+    "removeHint": "Remove the folder from the new chat",
+    "errors": {
+      "folder_pick_expired": "The chosen folder is no longer valid (the app was restarted). Please choose it again.",
+      "folder_pick_mismatch": "This folder was chosen for another project. Please choose again.",
+      "folder_not_used": "This folder is no longer in the project's used list. Choose it again with \"Choose folder…\".",
+      "folder_missing": "The folder no longer exists. Please choose another one.",
+      "folder_is_link": "The folder is now a shortcut (junction / symlink) pointing elsewhere. Choose it again with \"Choose folder…\".",
+      "project_not_found": "Project not found (it may have been deleted).",
+      "unknown": "Couldn't create the chat with the folder ({{code}}).",
+      "send_blocked_repick": "Not sent: the chosen folder needs to be chosen again (the app was restarted). Click \"Choose again\", or remove the folder if you don't need it.",
+      "send_blocked_missing": "Not sent: the chosen folder no longer exists. Click \"Choose again\" to pick another one, or remove the folder if you don't need it."
+    },
+    "needsRepick": "Choose again",
+    "repick": "Choose again"
   }
 }

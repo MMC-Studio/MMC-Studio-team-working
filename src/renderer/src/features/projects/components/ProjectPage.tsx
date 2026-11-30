@@ -10,6 +10,7 @@ import { cn } from '@renderer/lib/utils'
 import { useCliStatus } from '@renderer/stores/cli'
 import { ChatLayout, SidebarToggle } from '@renderer/features/chat/layout/ChatLayout'
 import { Composer } from '@renderer/features/chat/components/Composer'
+import { useProjectFolder } from './ProjectFolder'
 import { useChat } from '@renderer/features/chat/store'
 import { newDraftKey } from '@renderer/features/chat/drafts'
 import { ProjectMemoryPanel } from '@renderer/features/memory/components/ProjectMemoryPanel'
@@ -81,16 +82,30 @@ export function ProjectPage({ id }: { id: string }) {
   )
 }
 
-/** Ô nhập như khung chat: gửi → tạo cuộc trong dự án rồi mở trang Chat. */
+/**
+ * Ô nhập như khung chat: gửi → tạo cuộc trong dự án (kèm thư mục nếu đã chọn) rồi mở trang Chat.
+ * Tạo cuộc lỗi (vd thư mục vừa chọn hết hạn sau khi mở lại app) → ở lại trang, giữ nguyên chữ đang gõ.
+ */
 function NewChatInProject({ project }: { project: ProjectDetail }) {
   const { t } = useTranslation('projects')
   const navigate = useNavigate()
   const cliOk = useCliStatus((s) => s.status?.state === 'ok')
   const [mode, setMode] = useState<ChatMode>('free')
-  const start = async (send: () => Promise<boolean>): Promise<void> => {
-    await useChat.getState().create(mode, project.id)
+  const folder = useProjectFolder(project.id)
+  const start = async (send: () => Promise<boolean>): Promise<boolean> => {
+    // Thư mục đã chọn mà chưa dùng được (vd "Cần chọn lại" sau khi mở lại app) → không gửi, giữ chữ.
+    const prepared = await folder.prepare()
+    if (prepared === 'blocked') return false
+    try {
+      await useChat.getState().create(mode, project.id, prepared.folder)
+    } catch (err) {
+      folder.fail(err)
+      return false
+    }
+    folder.done()
     void navigate('/')
     await send()
+    return true
   }
   return (
     <div data-testid="project-composer">
@@ -102,10 +117,12 @@ function NewChatInProject({ project }: { project: ProjectDetail }) {
         disabled={!cliOk}
         placeholder={t('detail.composer', { name: project.name })}
         onSend={(text: string, attachmentIds: string[], voice?: MessageVoice) =>
-          void start(() => useChat.getState().send(text, mode, attachmentIds, undefined, voice))
+          start(() => useChat.getState().send(text, mode, attachmentIds, undefined, voice))
         }
         onSendMedia={(m: MediaItem) => void start(() => useChat.getState().send('', mode, [], { kind: m.kind, source: m.source, id: m.id }))}
         onStop={() => undefined}
+        tools={folder.tools}
+        top={folder.top}
       />
     </div>
   )

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { ChatMode } from '@shared/ai'
 import type { MediaRef } from '@shared/expressive'
 import type { MessageVoice } from '@shared/voice'
+import type { NewChatFolder } from '@shared/projects'
 import type { ChatSendResult, ChatStreamPayload, Conversation, ConversationGroup, Message } from '@shared/types'
 import { api } from '@renderer/lib/api'
 import { coalesce, optimistic } from '@renderer/lib/sync'
@@ -34,7 +35,8 @@ type ChatState = {
   refreshSidebar(): Promise<void>
   select(id: string | null): Promise<void>
   /** `projectId`: tạo trong dự án (hướng dẫn + ngữ cảnh dự án gửi kèm mỗi lượt). */
-  create(mode?: ChatMode, projectId?: string): Promise<Conversation>
+  /** `folder`: chỉ khi tạo trong dự án (ô nhập ở trang Dự án) — lỗi (vd pickId hết hạn) thì ném ra, không tạo cuộc. */
+  create(mode?: ChatMode, projectId?: string, folder?: NewChatFolder): Promise<Conversation>
   rename(id: string, title: string): Promise<void>
   togglePin(id: string): Promise<void>
   /** Kéo thả / menu: chuyển vào nhóm (null = bỏ khỏi nhóm). `pinned` đổi kèm khi thả vào / ra mục Đã ghim. */
@@ -173,8 +175,8 @@ export const useChat = create<ChatState>((set, get) => {
       }
     },
 
-    async create(mode = 'free', projectId) {
-      const conv = await api.conversations.create(mode, projectId)
+    async create(mode = 'free', projectId, folder) {
+      const conv = await api.conversations.create(mode, projectId, folder)
       set((s) => ({
         conversations: [conv, ...s.conversations],
         activeId: conv.id,

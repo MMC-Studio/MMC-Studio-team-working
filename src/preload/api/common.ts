@@ -37,7 +37,8 @@ export const commonApi: CommonApi = {
     openExternal: (url) => ipcRenderer.invoke(IPC.appOpenExternal, url),
     onNavigate: (listener) => subscribe<string>(IPC.appNavigate, listener),
     logError: (message) => ipcRenderer.invoke(IPC.appLogError, message),
-    bugInfo: () => ipcRenderer.invoke(IPC.appBugInfo)
+    bugInfo: () => ipcRenderer.invoke(IPC.appBugInfo),
+    flushStorage: () => ipcRenderer.invoke(IPC.appFlushStorage)
   },
   auth: {
     oauth: (authorizeUrl) => ipcRenderer.invoke(IPC.authOAuth, authorizeUrl),

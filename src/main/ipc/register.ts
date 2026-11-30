@@ -1,5 +1,7 @@
 import type { Conversation as SharedConversation } from '@shared/types'
 import type { MediaRef, MessageMedia } from '@shared/expressive'
+import type { ChatMode } from '@shared/ai'
+import type { NewChatFolder } from '@shared/projects'
 import { writeFile } from 'node:fs/promises'
 import { dialog, ipcMain, shell, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
@@ -62,6 +64,8 @@ type Conversation = SharedConversation
 
 export type IpcDeps = {
   conversations: ConversationRepository
+  /** Ô nhập ở trang Dự án: tạo cuộc trong dự án kèm thư mục (pickId / thư mục đã dùng) — kiểm + cấp quyền ở main. */
+  createWithFolder?(mode: ChatMode, projectId: string, folder: NewChatFolder): Promise<Conversation>
   /** Nhánh vừa tạo: kiểm lại thư mục phụ đã chép (D). */
   revalidateExtraDirs?(conversationId: string): Promise<Conversation | null>
   groups: ConversationGroupRepository
@@ -149,7 +153,11 @@ export function registerIpc(deps: IpcDeps): void {
     deps,
     IPC.conversationsCreate,
     conversationCreateSchema,
-    ({ mode, projectId }) => {
+    async ({ mode, projectId, folder }) => {
+      if (folder) {
+        if (!projectId || !deps.createWithFolder) throw new Error('folder_needs_project')
+        return deps.createWithFolder(mode, projectId, folder)
+      }
       const created = projectId ? deps.conversations.createInProject(mode, projectId) : deps.conversations.create(mode)
       if (!created) throw new Error('project_not_found')
       return created

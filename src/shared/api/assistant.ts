@@ -18,6 +18,10 @@ import type {
 import type {
   Project,
   ProjectAddFilesResult,
+  NewChatFolder,
+  NewChatFolderStatus,
+  ProjectFolderPick,
+  ProjectUsedFolder,
   ProjectDeleteInfo,
   ProjectDetail,
   ProjectUpdate
@@ -262,7 +266,8 @@ export interface AssistantApi {
   }
   conversations: {
     list(query?: string): Promise<Conversation[]>
-    create(mode?: ChatMode, projectId?: string): Promise<Conversation>
+    /** `folder`: chỉ khi tạo trong dự án — thư mục vừa chọn (`pickId`) hoặc đã dùng trong dự án (`usedFolder`). */
+    create(mode?: ChatMode, projectId?: string, folder?: NewChatFolder): Promise<Conversation>
     update(input: ConversationUpdate): Promise<Conversation>
     remove(id: string): Promise<void>
     /** Tách nhánh từ một tin nhắn: hội thoại mới có sẵn các tin tới tin đó. */
@@ -281,6 +286,8 @@ export interface AssistantApi {
     /** Mở hộp thoại chọn file chữ (main) rồi thêm vào dự án. */
     addFiles(id: string): Promise<ProjectAddFilesResult>
     removeFile(fileId: string): Promise<void>
+    /** Thư mục chính đã dùng trong dự án (tối đa 5, không tính cuộc do lịch hẹn tạo) — để chọn nhanh ở ô nhập. */
+    usedFolders(projectId: string): Promise<ProjectUsedFolder[]>
   }
   /** Nhật ký thao tác cần quyền (chỉ trên máy, 90 ngày, không nội dung). */
   actionLog: {
@@ -477,6 +484,10 @@ export interface AssistantApi {
   code: {
     /** Mở hộp thoại chọn thư mục dự án cho hội thoại (đổi thư mục → tắt quyền sửa). */
     chooseFolder(conversationId: string): Promise<Conversation | null>
+    /** Ô nhập ở trang Dự án: hộp chọn thư mục cho cuộc SẮP tạo → `pickId` dùng một lần (null = huỷ). */
+    pickFolderForNew(projectId: string): Promise<ProjectFolderPick | null>
+    /** Thư mục trong nháp của ô nhập dự án còn dùng được không (chỉ kiểm, không cấp quyền / không dùng hết pickId). */
+    checkNewFolder(projectId: string, folder: NewChatFolder): Promise<NewChatFolderStatus>
     setWrite(conversationId: string, enabled: boolean): Promise<Conversation>
     /** Từ chối có thể kèm góp ý → Claude đề xuất bản sửa mới trong cùng lượt. */
     respond(id: string, allow: boolean, feedback?: string): Promise<void>

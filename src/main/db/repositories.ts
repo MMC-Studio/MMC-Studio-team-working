@@ -348,6 +348,32 @@ export class ConversationRepository {
       .map((r) => ({ conversationId: r.id, title: r.title, path: r.cwd!, write: r.write, extras: this.extraDirsOf(r.id) }))
   }
 
+  /**
+   * Thư mục chính đã dùng trong một dự án của tài khoản này, mới dùng gần nhất trước (ô nhập ở trang Dự án).
+   * KHÔNG tính cuộc do lịch hẹn tạo (thư mục do lịch chốt, người dùng không chọn trong cuộc) và không mang theo quyền sửa.
+   * Dự án của tài khoản khác → rỗng.
+   */
+  usedFolders(projectId: string, limit: number): { path: string; lastUsedAt: number }[] {
+    if (!this.ownsProject(projectId)) return []
+    const lastUsedAt = sql<number>`max(${conversations.updatedAt})`
+    return this.db
+      .select({ path: conversations.cwd, lastUsedAt })
+      .from(conversations)
+      .where(
+        and(
+          eq(conversations.owner, this.getOwner()),
+          eq(conversations.projectId, projectId),
+          isNotNull(conversations.cwd),
+          isNull(conversations.scheduleId)
+        )
+      )
+      .groupBy(conversations.cwd)
+      .orderBy(desc(lastUsedAt), asc(conversations.cwd))
+      .limit(limit)
+      .all()
+      .map((r) => ({ path: r.path!, lastUsedAt: r.lastUsedAt }))
+  }
+
   /** Gỡ thư mục chính (null) → gỡ luôn mọi thư mục phụ (D). Đổi thư mục: thư mục phụ giữ nguyên (đã kiểm chồng lấn trước). */
   setCwd(id: string, cwd: string | null): Conversation | null {
     const row = this.db.update(conversations).set({ cwd, codeWrite: false }).where(this.mine(id)).returning().get()
@@ -458,7 +484,7 @@ export class ConversationRepository {
       .all()
   }
 
-  private ownsProject(projectId: string): boolean {
+  ownsProject(projectId: string): boolean {
     return !!this.db
       .select({ id: projects.id })
       .from(projects)

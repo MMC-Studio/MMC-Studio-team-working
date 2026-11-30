@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_EXTRA_DIRS, type Conversation, type ExtraFolder } from '@shared/types'
 import { Button } from '@renderer/components/ui/button'
-import { Dialog, DialogClose, DialogContent } from '@renderer/components/ui/dialog'
+import { WriteConfirmDialog } from './WriteConfirmDialog'
 import { cn } from '@renderer/lib/utils'
 import { useChat } from '../store'
 
@@ -87,34 +87,16 @@ export function CodeBar({ conversation, busy }: { conversation: Conversation | u
         </div>
       )}
 
-      <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
-        <DialogContent
-          title={t(confirm?.kind === 'extra' ? 'code.extraEnableTitle' : 'code.enableTitle')}
-          description={t('code.enableBody', { folder: confirm?.kind === 'extra' ? confirm.path : conversation?.cwd })}
-        >
-          <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>{t('code.rule1')}</li>
-            <li>{t('code.rule2')}</li>
-            <li>{t('code.rule3')}</li>
-            {confirm?.kind === 'extra' && <li>{t('code.extraRule')}</li>}
-          </ul>
-          <div className="mt-4 flex justify-end gap-2">
-            <DialogClose asChild>
-              <Button variant="outline">{t('common:actions.cancel')}</Button>
-            </DialogClose>
-            <Button
-              data-testid="code-write-confirm"
-              onClick={() => {
-                if (conversation && confirm?.kind === 'main') void setCodeWrite(conversation.id, true)
-                if (conversation && confirm?.kind === 'extra') void setExtraWrite(conversation.id, confirm.path, true)
-                setConfirm(null)
-              }}
-            >
-              {t('code.enable')}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <WriteConfirmDialog
+        folder={confirm === null ? null : confirm.kind === 'extra' ? confirm.path : (conversation?.cwd ?? '')}
+        extra={confirm?.kind === 'extra'}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          if (conversation && confirm?.kind === 'main') void setCodeWrite(conversation.id, true)
+          if (conversation && confirm?.kind === 'extra') void setExtraWrite(conversation.id, confirm.path, true)
+          setConfirm(null)
+        }}
+      />
     </div>
   )
 }

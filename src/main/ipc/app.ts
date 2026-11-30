@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { release as osRelease } from 'node:os'
-import { app } from 'electron'
+import { app, session } from 'electron'
 import { z } from 'zod'
 import { IPC } from '@shared/ipc'
 import { sanitizeLog } from '@shared/release'
@@ -51,6 +51,8 @@ export function registerAppIpc(deps: AppIpcDeps): void {
   )
 
   handle(IPC.appLogError, z.string().max(4000), (message) => deps.log.error(`renderer: ${message}`))
+  // Nháp trên máy (localStorage): ghi xuống đĩa ngay, không chờ Chromium tự ghi (trễ vài giây — tắt cứng là mất).
+  handle(IPC.appFlushStorage, z.undefined(), () => session.defaultSession.flushStorageData())
 
   handle(IPC.appBugInfo, z.undefined(), async () => {
     const text = await readFile(deps.log.file, 'utf8').catch(() => '')

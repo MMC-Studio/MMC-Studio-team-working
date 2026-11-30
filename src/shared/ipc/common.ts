@@ -32,6 +32,7 @@ export const COMMON_IPC = {
   settingsSetUpdate: 'settings:setUpdate',
   appLogError: 'app:logError',
   appBugInfo: 'app:bugInfo',
+  appFlushStorage: 'app:flushStorage',
   /** main → renderer: các mục trạng thái vừa đổi (SyncTopic[]). */
   syncChanged: 'sync:changed'
 } as const

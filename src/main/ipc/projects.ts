@@ -1,8 +1,9 @@
 import { dialog, type BrowserWindow } from 'electron'
 import { z } from 'zod'
 import { IPC } from '@shared/ipc'
-import { projectCreateSchema, projectUpdateSchema } from '@shared/projects'
+import { newChatFolderCheckSchema, projectCreateSchema, projectUpdateSchema } from '@shared/projects'
 import { idSchema } from '@shared/schemas'
+import type { NewChatFolders } from '../code/newChatFolders'
 import type { ProjectRepository } from '../projects/repository'
 import type { ProjectService } from '../projects/service'
 import { TEXT_EXTS } from '../services/attachments'
@@ -13,6 +14,8 @@ export type ProjectsIpcDeps = {
   repo: ProjectRepository
   service: ProjectService
   getWindow(): BrowserWindow | null
+  /** Thư mục cho cuộc sắp tạo từ ô nhập của dự án (chọn nhanh + hộp chọn thư mục → pickId). */
+  folders: NewChatFolders
   /** Chỉ cho e2e ở bản chưa đóng gói: danh sách đường dẫn thay cho hộp thoại chọn file. */
   fakePick?: () => string[]
 }
@@ -37,6 +40,10 @@ export function registerProjectsIpc(deps: ProjectsIpcDeps): void {
     P
   )
   handle(IPC.projectsDeleteInfo, idSchema, (id) => repo.deleteInfo(id))
+  // Ô nhập ở trang Dự án: chỉ đọc / chỉ chọn — chưa đổi gì (cấp quyền xảy ra lúc tạo cuộc, conversations:create).
+  handle(IPC.projectsUsedFolders, idSchema, (projectId) => deps.folders.used(projectId))
+  handle(IPC.codePickFolderForNew, idSchema, (projectId) => deps.folders.pick(projectId))
+  handle(IPC.codeCheckNewFolder, newChatFolderCheckSchema, ({ projectId, folder }) => deps.folders.check(projectId, folder))
   // Xoá dự án: cuộc trò chuyện thành cuộc thường, trí nhớ dự án mất theo → báo cả ba mục.
   // Lịch hẹn của dự án bị tạm dừng → báo cả mục schedules.
   handle(IPC.projectsRemove, idSchema, (id) => repo.remove(id), { changes: ['projects', 'conversations', 'memory', 'schedules'] })
