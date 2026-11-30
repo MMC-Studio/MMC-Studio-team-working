@@ -10,6 +10,7 @@ import { CodeApprovals } from '../code/approvals'
 import { AutoEdits } from '../code/autoEdits'
 import { ExtraFolders, systemZones } from '../code/extraFolders'
 import { FolderAccessRequests } from '../code/folderAccess'
+import { NewChatFolders } from '../code/newChatFolders'
 import { McpApprovals } from '../mcpClient/approvals'
 import { McpProxy } from '../mcpClient/proxy'
 import { McpReviews } from '../mcpClient/reviews'
@@ -147,29 +148,46 @@ export async function createApprovals(env: BootEnv, core: Core, late: LateRefs) 
   app.on('before-quit', () => toolBridge.stop())
   const appToolsScript = resourcePath('app-tools-mcp.cjs', 'resources/app-tools-mcp.cjs')
 
+  // Hộp chọn thư mục: thẻ trợ lý xin quyền + ô nhập ở trang Dự án. Người dùng tự chọn thư mục mới có quyền.
+  const pickFolder = async (suggested: string | null = null): Promise<string | null> => {
+    // Hộp chọn thư mục giả chỉ cho e2e ở bản chưa đóng gói — không bao giờ có trong bản phát hành.
+    const fake = app.isPackaged ? undefined : process.env.MMC_FAKE_FOLDER
+    if (fake !== undefined) return fake || null
+    const options: Electron.OpenDialogOptions = {
+      properties: ['openDirectory'],
+      ...(suggested && existsSync(suggested) ? { defaultPath: suggested } : {})
+    }
+    const mainWindow = getWindow()
+    const picked = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options)
+    return picked.canceled ? null : (picked.filePaths[0] ?? null)
+  }
+  /** Cấp thư mục chính cho một cuộc (chỉ đọc, hoặc đọc + sửa) — đường dùng chung của mọi cách cấp quyền thư mục. */
+  const grantFolder = async (id: string, path: string, write: boolean): Promise<Conversation | null> => {
+    await extraFolders.checkMainChange(id, path)
+    approvals.cancelConversation(id)
+    void autoEdits.end(id, 'folder')
+    const conv = conversations.setCwd(id, path)
+    return conv && write ? conversations.setCodeWrite(id, true) : conv
+  }
+
+  // Ô nhập ở trang Dự án: thư mục cho cuộc SẮP tạo (pickId dùng một lần / thư mục đã dùng trong dự án).
+  const newChatFolders = new NewChatFolders({
+    getOwner,
+    ownsProject: (projectId) => conversations.ownsProject(projectId),
+    usedFolders: (projectId, limit) => conversations.usedFolders(projectId, limit),
+    pickFolder: () => pickFolder(),
+    createInProject: (mode, projectId) => conversations.createInProject(mode, projectId),
+    grant: (id, path, write) => grantFolder(id, path, write),
+    remove: (id) => conversations.remove(id),
+    log: (message) => log.info(message)
+  })
+
   // Trợ lý tự xin quyền thư mục (mọi chế độ): người dùng tự chọn thư mục trong hộp thoại mới có quyền.
   const folderAccess = new FolderAccessRequests({
     getConversation: (id) => conversations.get(id),
-    pickFolder: async (suggested) => {
-      // Hộp chọn thư mục giả chỉ cho e2e ở bản chưa đóng gói — không bao giờ có trong bản phát hành.
-      const fake = app.isPackaged ? undefined : process.env.MMC_FAKE_FOLDER
-      if (fake !== undefined) return fake || null
-      const options: Electron.OpenDialogOptions = {
-        properties: ['openDirectory'],
-        ...(suggested && existsSync(suggested) ? { defaultPath: suggested } : {})
-      }
-      const mainWindow = getWindow()
-      const picked = mainWindow ? await dialog.showOpenDialog(mainWindow, options) : await dialog.showOpenDialog(options)
-      return picked.canceled ? null : (picked.filePaths[0] ?? null)
-    },
+    pickFolder,
     grantExtra: (id, path) => extraFolders.add(id, path),
-    grant: async (id, path, write) => {
-      await extraFolders.checkMainChange(id, path)
-      approvals.cancelConversation(id)
-      void autoEdits.end(id, 'folder')
-      const conv = conversations.setCwd(id, path)
-      return conv && write ? conversations.setCodeWrite(id, true) : conv
-    },
+    grant: grantFolder,
     emit: (event) => {
       if ('closed' in event) return approvalHub.remove(event.id)
       approvalHub.add({ id: event.id, conversationId: event.conversationId, kind: 'folder', request: event }, () => folderAccess.touch(event.id))
@@ -195,7 +213,9 @@ export async function createApprovals(env: BootEnv, core: Core, late: LateRefs) 
     tools,
     toolBridge,
     appToolsScript,
-    folderAccess
+    folderAccess,
+    grantFolder,
+    newChatFolders
   }
 }
 

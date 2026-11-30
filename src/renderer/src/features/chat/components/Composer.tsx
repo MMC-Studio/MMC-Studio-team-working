@@ -1,5 +1,5 @@
 import { Loader2, MessageCircleQuestion, Paperclip, Send, Square } from 'lucide-react'
-import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MODES, type ChatMode } from '@shared/ai'
 import { MAX_ATTACHMENTS } from '@shared/schemas'
@@ -25,8 +25,11 @@ type Props = {
   streaming: boolean
   /** Không gửi được (vd chưa có Claude CLI). Vẫn cho soạn chữ và đính kèm sẵn. */
   disabled: boolean
-  /** voice: chữ do máy chép lại từ giọng nói (đánh dấu "🎤 nói"). */
-  onSend(text: string, attachmentIds: string[], voice?: MessageVoice): void
+  /**
+   * voice: chữ do máy chép lại từ giọng nói (đánh dấu "🎤 nói").
+   * Trả Promise thì nháp chỉ bị xoá khi nó ra `true` (vd trang Dự án: tạo cuộc kèm thư mục lỗi → giữ nguyên chữ đang gõ).
+   */
+  onSend(text: string, attachmentIds: string[], voice?: MessageVoice): void | Promise<boolean>
   /** Gửi ngay GIF / sticker đã chọn. */
   onSendMedia(media: MediaItem): void
   onStop(): void
@@ -36,6 +39,10 @@ type Props = {
   placeholder?: string
   /** Nháp của cuộc nào (id cuộc / "new" / "new:<dự án>") — chữ + đính kèm giữ theo cuộc, không mất khi đổi trang. */
   draftKey: string
+  /** Nút thêm cạnh nút đính kèm (vd trang Dự án: chọn thư mục cho cuộc sắp tạo). */
+  tools?: ReactNode
+  /** Dòng trên ô chữ (vd thư mục đã chọn cho cuộc sắp tạo). */
+  top?: ReactNode
 }
 
 const NO_FILES: Attachment[] = []
@@ -51,7 +58,9 @@ export function Composer({
   onStop,
   ask,
   placeholder,
-  draftKey
+  draftKey,
+  tools,
+  top
 }: Props) {
   const { t } = useTranslation('chat')
   const name = usePreferences((s) => s.assistant.name)
@@ -149,13 +158,15 @@ export function Composer({
     })
     picked.current = []
     recordEmoji(typed)
-    onSend(
+    const key = draftKey
+    const sent = onSend(
       text.trim(),
       items.map((a) => a.id),
       voice
     )
     // Gửi xong: xoá nháp của ĐÚNG cuộc vừa gửi (cuộc "new" sẽ thành cuộc thật — nháp "new" cũng xoá).
-    useDrafts.getState().clear(draftKey)
+    if (sent instanceof Promise) void sent.then((ok) => ok && useDrafts.getState().clear(key))
+    else useDrafts.getState().clear(key)
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -214,6 +225,7 @@ export function Composer({
         </ul>
       )}
       <VoiceError />
+      {top}
       <Textarea
         ref={box}
         aria-label={ask ? t('approvals.askPlaceholder') : (placeholder ?? t('placeholder', { name }))}
@@ -251,6 +263,7 @@ export function Composer({
           >
             <Paperclip />
           </Button>
+          {tools}
           <MicButton disabled={streaming || disabled} />
           <ExpressPicker
             disabled={streaming || disabled}

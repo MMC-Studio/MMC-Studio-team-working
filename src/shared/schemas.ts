@@ -2,6 +2,7 @@ import { messageVoiceSchema } from './voice'
 import { MEDIA_KINDS, mediaRefSchema } from './expressive'
 import { z } from 'zod'
 import { CHAT_MODES } from './ai'
+import { newChatFolderSchema } from './projects'
 
 export const chatModeSchema = z.enum(CHAT_MODES)
 
@@ -14,8 +15,10 @@ export const conversationListSchema = z.object({
 export const conversationCreateSchema = z.object({
   mode: chatModeSchema.default('free'),
   /** Tạo trong dự án (chỉ dự án của tài khoản hiện tại). */
-  projectId: z.uuid().optional()
-})
+  projectId: z.uuid().optional(),
+  /** Thư mục cho cuộc mới — chỉ khi tạo trong dự án (ô nhập ở trang Dự án). */
+  folder: newChatFolderSchema.optional()
+}).refine((v) => !v.folder || !!v.projectId, { message: 'folder_needs_project' })
 
 export const conversationUpdateSchema = z.object({
   id: idSchema,

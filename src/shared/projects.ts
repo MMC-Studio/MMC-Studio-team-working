@@ -66,6 +66,26 @@ export type ProjectAddFilesResult = {
   rejected: { name: string; reason: ProjectFileRejectReason }[]
 }
 
+/** Ô nhập ở trang Dự án — "thư mục đã dùng trong dự án này" để chọn nhanh: tối đa bấy nhiêu mục. */
+export const PROJECT_USED_FOLDERS_MAX = 5
+
+/** Thư mục chính của các cuộc trong dự án (không tính cuộc do lịch hẹn tạo), mới dùng gần nhất trước. */
+export type ProjectUsedFolder = { path: string; lastUsedAt: number; exists: boolean }
+
+/** Thư mục người dùng vừa chọn trong hộp thoại cho cuộc sắp tạo. `pickId` dùng một lần, mất khi đóng app. */
+export type ProjectFolderPick = { pickId: string; path: string }
+
+/**
+ * Thư mục cho cuộc mới tạo từ ô nhập của dự án — renderer KHÔNG gửi đường dẫn tuỳ ý:
+ * `pickId` (vừa chọn trong hộp thoại) hoặc `usedFolder` (main tự tính lại danh sách đã dùng, không có thì từ chối).
+ * Mặc định chỉ đọc; `write` chỉ đúng khi người dùng đã tick và đồng ý ở hộp xác nhận.
+ */
+export const newChatFolderSchema = z.union([
+  z.strictObject({ pickId: z.uuid(), write: z.boolean().default(false) }),
+  z.strictObject({ usedFolder: z.string().min(1).max(4_096), write: z.boolean().default(false) })
+])
+export type NewChatFolder = z.input<typeof newChatFolderSchema>
+
 export const projectNameSchema = z.string().trim().min(1).max(PROJECT_NAME_MAX)
 
 export const projectCreateSchema = z.object({

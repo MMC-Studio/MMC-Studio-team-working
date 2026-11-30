@@ -1,0 +1,179 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import { goTo, waitForStartup } from './helpers'
+
+// Ô nhập ở trang Dự án có Add folder như ô nhập chính (LESSONS 1.5): thư mục gắn theo TỪNG cuộc (không cả dự án),
+// mặc định chỉ đọc, tick sửa qua hộp xác nhận, chọn nhanh thư mục đã dùng (không mang theo quyền sửa cũ), giữ trong nháp.
+// Trợ lý giả có session như CLI (MMC_FAKE_CLI_SESSIONS) báo lại quyền + tool nó thấy NGAY lượt đầu. Không cần Claude CLI.
+test.describe.configure({ mode: 'serial' })
+
+const ROOT = join(__dirname, '..', '..')
+const FAST = { timeout: 1_000 }
+let app: ElectronApplication
+let page: Page
+let userData: string
+let folder: string
+
+test.beforeAll(async () => {
+  userData = mkdtempSync(join(tmpdir(), 'mmc-project-folder-e2e-'))
+  folder = mkdtempSync(join(tmpdir(), 'mmc-project-folder-dir-'))
+  writeFileSync(join(folder, 'main.cs'), 'class Main {}')
+  app = await electron.launch({
+    args: [ROOT],
+    env: {
+      ...process.env,
+      TEAM_WORKING_USER_DATA: userData,
+      MMC_FAKE_CHAT: '1',
+      MMC_FAKE_CLI_SESSIONS: '1',
+      MMC_FAKE_FOLDER: folder
+    }
+  })
+  page = await app.firstWindow()
+  await waitForStartup(page)
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 820))
+})
+
+test.afterAll(async () => {
+  await app?.close()
+  rmSync(userData, { recursive: true, force: true })
+  rmSync(folder, { recursive: true, force: true })
+})
+
+const box = () => page.getByRole('textbox', { name: /Nhắn cho/ })
+const projectBox = () => page.getByRole('textbox', { name: /Cuộc trò chuyện mới trong/ })
+const lastReply = () => page.getByTestId('message-assistant').last()
+const chip = () => page.getByTestId('project-folder')
+const name = () => basename(folder)
+
+async function openProject(): Promise<void> {
+  await page.getByTestId('nav-projects').click()
+  await page.getByTestId('project-card').first().click()
+  await expect(projectBox()).toBeVisible(FAST)
+}
+
+/** Gửi từ ô nhập của dự án → sang trang Chat, chờ trả lời xong. */
+async function sendFromProject(text: string): Promise<string> {
+  await projectBox().fill(text)
+  await projectBox().press('Enter')
+  await expect(lastReply()).toContainText(text, { timeout: 20_000 })
+  await expect(page.getByRole('button', { name: 'Gửi' })).toBeVisible({ timeout: 20_000 })
+  return (await lastReply().textContent()) ?? ''
+}
+
+test('tạo dự án; chưa chọn thư mục → lượt đầu không có quyền / tool', async () => {
+  await goTo(page, '#/', box())
+  await page.getByTestId('nav-projects').click()
+  await page.getByTestId('project-new').click()
+  await page.getByLabel('Tên dự án').fill('Game Unity')
+  await page.getByRole('button', { name: 'Tạo dự án' }).click()
+  await expect(projectBox()).toBeVisible(FAST)
+  // Chưa dùng thư mục nào → menu chỉ có "Chọn thư mục…".
+  await page.getByTestId('project-folder-add').click()
+  await expect(page.getByTestId('project-folder-pick')).toBeVisible(FAST)
+  await expect(page.getByTestId('project-folder-used')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  expect(await sendFromProject('không thư mục')).toContain('quyền: không | tools: -]')
+})
+
+test('Chọn thư mục… → chip chỉ đọc → gửi: ngay lượt ĐẦU trợ lý có Read/Grep/Glob; thanh thư mục ở trang Chat đúng', async () => {
+  await openProject()
+  await page.getByTestId('project-folder-add').click()
+  await page.getByTestId('project-folder-pick').click()
+  await expect(chip()).toHaveAttribute('data-path', folder, FAST)
+  await expect(chip()).toContainText(name())
+  await expect(chip()).toContainText('Chỉ đọc')
+  await expect(page.getByTestId('project-folder-write')).not.toBeChecked()
+  expect(await sendFromProject('đọc thư mục')).toContain('quyền: đọc | tools: Read,Grep,Glob]')
+  const bar = page.getByTestId('code-bar')
+  await expect(bar).toContainText(folder)
+  await expect(bar.getByRole('checkbox').first()).not.toBeChecked()
+  // Gửi xong: lựa chọn không dính sang cuộc sau (thư mục gắn theo từng cuộc, không cả dự án).
+  await openProject()
+  await expect(chip()).toHaveCount(0)
+})
+
+test('chọn nhanh "đã dùng trong dự án" + tick sửa qua hộp xác nhận → lượt đầu có thêm Edit/Write', async () => {
+  await openProject()
+  await page.getByTestId('project-folder-add').click()
+  const used = page.getByTestId('project-folder-used')
+  await expect(used).toHaveCount(1, FAST)
+  await expect(used).toHaveAttribute('data-path', folder)
+  await used.click()
+  await expect(chip()).toContainText('Chỉ đọc', FAST)
+  // Tick sửa → hộp xác nhận; Huỷ → vẫn chỉ đọc.
+  await page.getByTestId('project-folder-write').click()
+  await expect(page.getByRole('dialog')).toContainText('Cho phép trợ lý sửa file?', FAST)
+  await page.getByRole('button', { name: 'Hủy' }).click()
+  await expect(page.getByTestId('project-folder-write')).not.toBeChecked()
+  await page.getByTestId('project-folder-write').click()
+  await page.getByTestId('code-write-confirm').click()
+  await expect(page.getByTestId('project-folder-write')).toBeChecked(FAST)
+  await expect(chip()).toContainText('Được sửa file')
+  expect(await sendFromProject('sửa thư mục')).toContain('quyền: sửa | tools: Read,Grep,Glob,Edit,Write]')
+  await expect(page.getByTestId('code-bar').getByRole('checkbox').first()).toBeChecked()
+})
+
+test('chọn nhanh KHÔNG mang theo quyền sửa của cuộc trước', async () => {
+  await openProject()
+  await page.getByTestId('project-folder-add').click()
+  await page.getByTestId('project-folder-used').click()
+  await expect(chip()).toContainText('Chỉ đọc', FAST)
+  await expect(page.getByTestId('project-folder-write')).not.toBeChecked()
+  await page.getByTestId('project-folder-clear').click()
+  await expect(chip()).toHaveCount(0, FAST)
+})
+
+test('nháp: chữ + thư mục còn nguyên khi sang trang khác rồi quay lại', async () => {
+  await openProject()
+  await projectBox().fill('nháp có thư mục')
+  await page.getByTestId('project-folder-add').click()
+  await page.getByTestId('project-folder-pick').click()
+  await expect(chip()).toBeVisible(FAST)
+  await goTo(page, '#/', box())
+  await openProject()
+  await expect(projectBox()).toHaveValue('nháp có thư mục')
+  await expect(chip()).toHaveAttribute('data-path', folder, FAST)
+})
+
+test('main từ chối đường dẫn tuỳ ý / pickId lạ — renderer không tự cấp được quyền', async () => {
+  const projectId = await page.evaluate(async () => {
+    const api = (window as unknown as { api: { projects: { list(): Promise<{ id: string }[]> } } }).api
+    return (await api.projects.list())[0].id
+  })
+  const create = (folderArg: unknown) =>
+    page.evaluate(
+      async ({ projectId, folderArg }) => {
+        const api = (window as unknown as { api: { conversations: { create(m: string, p: string, f: unknown): Promise<unknown> } } }).api
+        try {
+          await api.conversations.create('free', projectId, folderArg)
+          return 'ok'
+        } catch (err) {
+          return String((err as Error).message)
+        }
+      },
+      { projectId, folderArg }
+    )
+  expect(await create({ usedFolder: userData })).toContain('folder_not_used')
+  expect(await create({ pickId: '00000000-0000-4000-8000-0000000000aa' })).toContain('folder_pick_expired')
+  expect(await create({ path: folder })).not.toBe('ok')
+})
+
+test('ảnh sáng / tối: ô nhập dự án có thư mục + menu chọn nhanh', async () => {
+  await openProject()
+  await expect(chip()).toBeVisible(FAST)
+  for (const theme of ['light', 'dark'] as const) {
+    if ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== (theme === 'dark')) {
+      await page.getByTestId('theme-toggle').click()
+    }
+    await page.getByTestId('project-folder-add').click()
+    await expect(page.getByTestId('project-folder-used')).toBeVisible(FAST)
+    // Chụp khi menu đã hiện hẳn (không chụp giữa hiệu ứng mờ dần — trông như trong suốt).
+    const menu = page.getByTestId('project-folder-menu')
+    await expect.poll(() => menu.evaluate((el) => getComputedStyle(el).opacity), FAST).toBe('1')
+    await page.screenshot({ path: `test-results/project-folder-${theme}.png` })
+    await page.keyboard.press('Escape')
+  }
+  await page.getByTestId('theme-toggle').click()
+})

@@ -20,7 +20,7 @@ export const assistantApi: AssistantApi = {
   },
   conversations: {
     list: (query) => ipcRenderer.invoke(IPC.conversationsList, { query }),
-    create: (mode, projectId) => ipcRenderer.invoke(IPC.conversationsCreate, { mode, projectId }),
+    create: (mode, projectId, folder) => ipcRenderer.invoke(IPC.conversationsCreate, { mode, projectId, folder }),
     update: (input) => ipcRenderer.invoke(IPC.conversationsUpdate, input),
     remove: (id) => ipcRenderer.invoke(IPC.conversationsRemove, id),
     fork: (messageId) => ipcRenderer.invoke(IPC.conversationsFork, messageId),
@@ -35,7 +35,8 @@ export const assistantApi: AssistantApi = {
     deleteInfo: (id) => ipcRenderer.invoke(IPC.projectsDeleteInfo, id),
     remove: (id) => ipcRenderer.invoke(IPC.projectsRemove, id),
     addFiles: (id) => ipcRenderer.invoke(IPC.projectsAddFiles, id),
-    removeFile: (fileId) => ipcRenderer.invoke(IPC.projectsRemoveFile, fileId)
+    removeFile: (fileId) => ipcRenderer.invoke(IPC.projectsRemoveFile, fileId),
+    usedFolders: (projectId) => ipcRenderer.invoke(IPC.projectsUsedFolders, projectId)
   },
   actionLog: {
     list: (query) => ipcRenderer.invoke(IPC.actionLogList, query)
@@ -174,6 +175,7 @@ export const assistantApi: AssistantApi = {
   },
   code: {
     chooseFolder: (conversationId) => ipcRenderer.invoke(IPC.codeChooseFolder, conversationId),
+    pickFolderForNew: (projectId) => ipcRenderer.invoke(IPC.codePickFolderForNew, projectId),
     setWrite: (conversationId, enabled) =>
       ipcRenderer.invoke(IPC.codeSetWrite, { conversationId, enabled }),
     respond: (id, allow, feedback) => ipcRenderer.invoke(IPC.codeRespond, { id, allow, feedback }),

@@ -85,5 +85,25 @@
   "errors": {
     "project_not_found": "Dự án không còn nữa.",
     "generic": "Không lưu được. Thử lại."
+  },
+  "folder": {
+    "add": "Thêm thư mục cho cuộc mới",
+    "pick": "Chọn thư mục…",
+    "used": "Đã dùng trong dự án này",
+    "missing": "Không còn tồn tại: {{path}}",
+    "missingShort": "Không còn tồn tại",
+    "readOnly": "Chỉ đọc",
+    "writeOn": "Được sửa file",
+    "remove": "Bỏ thư mục {{name}}",
+    "removeHint": "Bỏ thư mục khỏi cuộc sắp tạo",
+    "errors": {
+      "folder_pick_expired": "Thư mục đã chọn không còn hiệu lực (app vừa mở lại). Hãy chọn lại thư mục.",
+      "folder_pick_mismatch": "Thư mục này được chọn cho dự án khác. Hãy chọn lại.",
+      "folder_not_used": "Thư mục này không còn trong danh sách đã dùng của dự án. Hãy chọn lại bằng \"Chọn thư mục…\".",
+      "folder_missing": "Thư mục không còn tồn tại. Hãy chọn thư mục khác.",
+      "folder_is_link": "Thư mục giờ là lối tắt (junction / symlink) trỏ sang chỗ khác. Hãy chọn lại bằng \"Chọn thư mục…\".",
+      "project_not_found": "Không tìm thấy dự án (có thể đã bị xoá).",
+      "unknown": "Không tạo được cuộc trò chuyện kèm thư mục ({{code}})."
+    }
   }
 }

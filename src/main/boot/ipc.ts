@@ -68,7 +68,7 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     accountScope,
     secrets
   } = deps.core
-  const { mcpStore, mcpApprovals, mcpReviews, approvalHub, autoEdits, approvals, extraFolders, folderAccess } = deps.approvals
+  const { mcpStore, mcpApprovals, mcpReviews, approvalHub, autoEdits, approvals, extraFolders, folderAccess, newChatFolders } = deps.approvals
   const { actionsDir, sidecarInstaller, sidecarClient, killSwitch, computer } = deps.computer
   const { draftApprovals, gmail, telegram } = deps.connectors
   const { giphyUserKey, expressive, voiceInstaller, voiceClient, voice } = deps.media
@@ -97,6 +97,7 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
   )
   registerIpc({
     conversations,
+    createWithFolder: (mode, projectId, folder) => newChatFolders.create(mode, projectId, folder),
     revalidateExtraDirs: (id) => extraFolders.revalidate(id),
     groups: conversationGroups,
     messages,
@@ -234,6 +235,7 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     repo: projectRepo,
     service: projects,
     getWindow,
+    folders: newChatFolders,
     // e2e: MMC_FAKE_PROJECT_FILES="đường dẫn 1|đường dẫn 2" thay hộp thoại chọn file.
     fakePick: devOverride('MMC_FAKE_PROJECT_FILES') ? () => devOverride('MMC_FAKE_PROJECT_FILES')!.split('|') : undefined
   })
