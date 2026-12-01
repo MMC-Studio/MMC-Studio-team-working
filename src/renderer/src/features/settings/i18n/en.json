@@ -160,7 +160,7 @@
       },
       "motion": {
         "label": "Reduce motion",
-        "description": "Turns off sliding, lifting and counting effects across the app. \"Follow Windows\" uses the Windows animation effects setting.",
+        "description": "Turns off sliding and lifting effects across the app (loading indicators keep running). \"Follow Windows\" uses the Windows animation effects setting.",
         "keywords": "reduce motion animation effects"
       },
       "profile": {
