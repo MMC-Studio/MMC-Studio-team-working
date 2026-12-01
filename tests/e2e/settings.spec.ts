@@ -175,6 +175,18 @@ test('Giảm chuyển động (C0.1a): cả app đổi trong 1 giây, mũi tên 
     expect(a.iter).toBe('infinite')
     expect(a.ms).toBeGreaterThanOrEqual(1000)
   }
+  // Animation thường (không phải chỉ báo đang tải) vẫn tắt: chạy 1 lần, gần 0 ms.
+  const plainAnim = await page.evaluate(() => {
+    const el = document.createElement('span')
+    el.style.animation = 'spin 1s linear infinite'
+    document.body.appendChild(el)
+    const s = getComputedStyle(el)
+    const out = { iter: s.animationIterationCount, ms: parseFloat(s.animationDuration) * 1000 }
+    el.remove()
+    return out
+  })
+  expect(plainAnim.iter).toBe('1')
+  expect(plainAnim.ms).toBeLessThan(1)
 
   // Bàn phím: mũi tên sang mục kế, focus đi theo.
   await option('reduce').focus()
