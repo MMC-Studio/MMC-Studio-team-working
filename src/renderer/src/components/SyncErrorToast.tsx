@@ -1,31 +1,23 @@
-import { X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ToastView } from '@renderer/components/ui/toast'
+import { TOAST_MS } from '@renderer/components/ui/toast-store'
 import { useSyncErrors } from '@renderer/lib/sync'
 
-const SHOW_MS = 8_000
-
-/** Lưu thay đổi thất bại (đã hoàn tác trên giao diện) → báo ở góc màn hình. */
+/** Lưu thay đổi thất bại (đã hoàn tác trên giao diện) → báo ở góc màn hình (trong chồng thông báo của `Toaster`). */
 export function SyncErrorToast() {
   const { t } = useTranslation()
   const error = useSyncErrors((s) => s.error)
   const clear = useSyncErrors((s) => s.clear)
   useEffect(() => {
     if (!error) return
-    const timer = setTimeout(clear, SHOW_MS)
+    const timer = setTimeout(clear, TOAST_MS.error)
     return () => clearTimeout(timer)
   }, [error, clear])
   if (!error) return null
   return (
-    <div
-      role="alert"
-      data-testid="sync-error"
-      className="fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-2 rounded-md border border-destructive/40 bg-background p-3 text-sm shadow-lg"
-    >
-      <span className="text-destructive">{t('sync.saveFailed', { code: error.code })}</span>
-      <button type="button" className="text-muted-foreground" onClick={clear} aria-label={t('actions.cancel')}>
-        <X className="size-4" />
-      </button>
-    </div>
+    <ToastView tone="error" testId="sync-error" onClose={clear}>
+      {t('sync.saveFailed', { code: error.code })}
+    </ToastView>
   )
 }

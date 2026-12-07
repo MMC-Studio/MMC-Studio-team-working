@@ -39,6 +39,9 @@
     "notFound": "Page not found"
   },
   "ui": {
-    "noData": "Not enough data yet"
+    "noData": "Not enough data yet",
+    "more": "+{{count}}",
+    "loading": "Loading…",
+    "close": "Close"
   }
 }

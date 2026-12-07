@@ -5,6 +5,7 @@ import { AccountSwitcher } from '@renderer/components/AccountSwitcher'
 import { AssistantAvatar } from '@renderer/components/AssistantAvatar'
 import { RecoveryCodeDialog, TeamSwitcher } from '@renderer/components/TeamSwitcher'
 import { ThemeToggle } from '@renderer/components/ThemeToggle'
+import { Toaster } from '@renderer/components/ui/toast'
 import { CriticalUpdateBanner, UpdateDialog } from '@renderer/components/UpdateCenter'
 import { SyncErrorToast } from '@renderer/components/SyncErrorToast'
 import { canSeeFeature } from '@renderer/features/access'
@@ -89,7 +90,9 @@ export function AppShell({ features }: { features: FeatureDefinition[] }) {
         {features.map((f) => (f.overlay ? <f.overlay key={f.id} /> : null))}
         <RecoveryCodeDialog />
         <UpdateDialog />
-        <SyncErrorToast />
+        <Toaster>
+          <SyncErrorToast />
+        </Toaster>
       </div>
     </div>
   )

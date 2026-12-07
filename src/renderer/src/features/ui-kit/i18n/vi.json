@@ -11,7 +11,10 @@
     "iconButtons": "Nút chỉ có icon (rê chuột hoặc Tab để thấy tooltip)",
     "switches": "Công tắc",
     "segmented": "Nhóm lựa chọn",
-    "cards": "Thẻ, chỉ số, nhãn, tiến độ"
+    "cards": "Thẻ, chỉ số, nhãn, tiến độ",
+    "avatars": "Avatar",
+    "states": "Đang tải, trống, thông báo",
+    "members": "Mẫu thẻ thành viên (cho B1.3)"
   },
   "demo": {
     "save": "Lưu",
@@ -59,6 +62,23 @@
       "review": "Review",
       "done": "Xong",
       "blocked": "Bị chặn"
-    }
+    },
+    "emptyTitle": "Chưa có task nào",
+    "emptyHint": "Task bạn tạo hoặc được giao sẽ hiện ở đây.",
+    "toast": "Thông báo",
+    "toastSuccess": "Thông báo thành công",
+    "toastError": "Thông báo lỗi",
+    "toastInfo": "Đã chép đường dẫn task.",
+    "toastSaved": "Đã lưu thay đổi.",
+    "toastFailed": "Không lưu được thay đổi, thử lại sau.",
+    "fakeLoading": "Giả lập đang tải",
+    "role": {
+      "lead": "Trưởng nhóm",
+      "member": "Thành viên"
+    },
+    "nameCol": "Tên",
+    "statusCol": "Trạng thái",
+    "tasksCol": "Task",
+    "doneCol": "Hoàn thành"
   }
 }

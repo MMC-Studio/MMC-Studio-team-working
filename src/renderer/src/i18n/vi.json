@@ -39,6 +39,9 @@
     "notFound": "Không tìm thấy trang"
   },
   "ui": {
-    "noData": "Chưa đủ dữ liệu"
+    "noData": "Chưa đủ dữ liệu",
+    "more": "+{{count}}",
+    "loading": "Đang tải…",
+    "close": "Đóng"
   }
 }
