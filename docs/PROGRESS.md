@@ -1,10 +1,10 @@
-# Tiến độ nâng cấp trợ lý cá nhân (cập nhật 2026-12-04, theo `main` e105a44)
+# Tiến độ nâng cấp trợ lý cá nhân (cập nhật 2026-12-07, theo `main` 6a7278f)
 
-## Trạng thái nhanh (2026-12-04)
-- `main` ở `e105a44` (merge #61), không có PR đang mở.
-- **Quyết định 2026-11-30:** tới hết tuần 6 của lộ trình học, mảng agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới. Việc của chủ dự án: test dần T1–T6 trong `docs/test-tay-claude-that.md` (chưa mục nào có kết quả).
-- **Dev B:** vắng khoảng 3–4 ngày từ 2026-12-03; B0.1 chưa có PR.
-- **Dev C:** #61 (C0.1a) đã merge 2026-12-03; C0.1b bắt đầu được ngay (kèm 3 góp ý từ review #61, xem mục Dev C).
+## Trạng thái nhanh (2026-12-07)
+- `main` ở `6a7278f` (merge #65), không có PR đang mở.
+- **Quyết định 2026-11-30:** tới hết tuần 6 của lộ trình học, mảng agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới. Test tay T1–T6 (`docs/test-tay-claude-that.md`) **xong 2026-12-05**: T2–T6 ổn; T1 ổn về code, có 2 góp ý UX + bước 5 của tài liệu viết sai (đã sửa) — xem "Việc tiếp theo".
+- **Dev B:** quay lại 2026-12-07, bắt đầu dev từ đầu; làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (quyết 2026-12-07).
+- **Dev C:** #61 (C0.1a) đã merge 2026-12-03; đang làm C0.1b — trên GitHub chưa có nhánh / PR (kiểm 2026-12-07), chờ C xác nhận phần đã code trên máy.
 
 ## Đã xong (đã merge vào main)
 | PR | Nội dung |
@@ -46,10 +46,10 @@
 | #46 | Docs: PROGRESS sau #44 / #45 + kế hoạch "Các mức quyền thêm" đã duyệt; không làm "Dùng địa chỉ ẩn danh" cho MCP |
 | #47 | Kiểm "trong thư mục" theo đường dẫn thật (symlink / junction) — thẻ duyệt sửa file + lịch hẹn hoãn duyệt |
 | #48 | `docs/LESSONS.md` (bài học & lỗi đã gặp, mục 0 "Tự rút kinh nghiệm") + quy tắc trong CLAUDE.md |
-| #49 | Các mức quyền thêm **A1**: chạy lệnh git chỉ đọc qua thẻ duyệt (allowlist cả tham số, chặn cấu hình lạ của repo) + bảng nhật ký `action_log` — chờ test tay với Claude thật (T3 trong `docs/test-tay-claude-that.md`) |
+| #49 | Các mức quyền thêm **A1**: chạy lệnh git chỉ đọc qua thẻ duyệt (allowlist cả tham số, chặn cấu hình lạ của repo) + bảng nhật ký `action_log` — test tay với Claude thật 2026-12-05 ổn (T3) |
 | #51 | Các mức quyền thêm **B1**: nhật ký thao tác đầy đủ + trang xem (Cài đặt → Quyền & riêng tư) |
 | #52 | Các mức quyền thêm **B2**: quyền đang cấp + Thu hồi (thư mục theo cuộc, quyền từng lịch hẹn) |
-| #53 | Các mức quyền thêm **A2**: chạy Unity batchmode / Blender background qua thẻ duyệt — test tay với Unity 2022.3 + 6000.6 thật 2026-11-23 ổn (Blender chưa test thật, nhãn "Thử nghiệm") |
+| #53 | Các mức quyền thêm **A2**: chạy Unity batchmode / Blender background qua thẻ duyệt — test tay với Unity 2022.3 + 6000.6 thật 2026-11-23 ổn (Blender thật test 2026-12-05 ổn — T6; nhãn "Thử nghiệm" giữ tới khi chủ dự án quyết bỏ) |
 | #54 | Các mức quyền thêm **C**: sửa file không hỏi lại suốt phiên (tự duyệt có hoàn tác 7 ngày) + sửa "App chặn" nhầm Edit trên file CRLF |
 | #55 | Các mức quyền thêm **D**: thư mục phụ (tối đa 3 / cuộc, chỉ đọc mặc định, sửa luôn hỏi) |
 | #56 | Phát hành 0.6.0 |
@@ -79,7 +79,8 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 - **Review + Approve #61 thay Dev B (2026-12-03):** Dev B vắng 3–4 ngày nên chủ dự án review thay để Dev C không phải chờ (Claude review code trước, chủ dự án test tay đủ 11 bước; bước kiểm bản cài làm bằng `npm run build` + tìm `/ui-kit` trong `out\renderer\assets` — không có, không cài đè bản đang dùng). Có Approve thật trên `8e26fdf` rồi mới merge, không dùng bypass admin.
 
 ### Đang làm — Dev B (@matchasoda2201)
-- **Vắng khoảng 3–4 ngày (từ 2026-12-03).** Khi quay lại: xem lại #61 (đã merge, chủ dự án review thay) — có góp ý thì đưa vào C0.1b, không mở lại #61.
+- **Quay lại 2026-12-07, bắt đầu dev từ đầu.** Chủ dự án quyết (2026-12-07): B làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (không qua bước làm quen riêng). Tách B0.1 thành 3 PR (chủ dự án duyệt 2026-12-07, đã ghi vào `docs/tasks/b0.1-team-data-bridge.md`): **B0.1a** bước 1 (`teamData.ts`, `teamMetrics.ts` + test, không IPC / Supabase) → **B0.1b** cầu phía main → **B0.1c** responder renderer + nút thử bản dev. Phần b / c có 9 quy tắc an toàn (chỉ đọc, RLS, không key ở main) — review kỹ, repo public.
+- Xem lại #61 khi rảnh (đã merge, chủ dự án review thay) — có góp ý thì đưa vào C0.1b, không mở lại #61.
 - **B0.1** cầu dữ liệu team cho trợ lý (`docs/tasks/b0.1-team-data-bridge.md`) — **bắt đầu được (A0.1 đã merge 2026-11-30)**: kênh `teamData:*` thêm vào `src/shared/ipc/team.ts`, kiểu vào `src/shared/api/team.ts`, preload vào `src/preload/api/team.ts`. Bước 1 (`teamData.ts`, `teamMetrics.ts` + test) làm trước được. Chưa có nhánh / PR (kiểm 2026-12-04).
 
 ### Đang làm — Dev C (@duonghoan285205-lgtm)
@@ -94,7 +95,7 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
     - Test: `components/ui/__tests__/ui-kit-a.test.ts` (phím của `Segmented`, HTML radiogroup / transform, `IconButton` thiếu `label` → lỗi typecheck, `Button` loading), `db/__tests__/appearanceSettings.test.ts` (cài đặt cũ không có `motion`), `stores/__tests__/preferences.test.ts`, `registry.test.ts` (trang mẫu chỉ có khi DEV); e2e `settings.spec.ts` (đổi trong 1 giây, bàn phím, Theo Windows theo hệ thống, lưu). e2e kiểm thêm: khi giảm, vòng xoay / nhấp nháy vẫn chạy mãi; ảnh `settings-motion-light|dark.png`. Kiểm thử ngược: bỏ default `motion` → 1 test đỏ; `label` không bắt buộc → typecheck đỏ; bỏ điều kiện DEV → 1 test đỏ.
     - `isMotionReduced()` chưa có chỗ gọi, để sẵn cho StatCard ở C0.1b.
     - Đã quyết (chủ dự án, 2026-11-30): KHÔNG làm bản build riêng để e2e trang `#/ui-kit` (thêm một lần build CI, cờ build có thể lọt vào bản phát hành). Thành phần mới: unit test + e2e qua màn hình thật có dùng nó. Trang mẫu: `npm run dev`, chụp tay sáng / tối, đính vào mô tả PR.
-  - **C0.1b** `feat/c0.1b-ui-kit-data` — **bắt đầu được ngay**: nhánh mới từ `main` mới nhất (≥ `e105a44`). Người review: Dev B (còn vắng → chủ dự án). Kèm 3 góp ý nhẹ từ review #61:
+  - **C0.1b** `feat/c0.1b-ui-kit-data` — **đang làm** (chưa có nhánh trên GitHub, kiểm 2026-12-07). Đề xuất 2026-12-07: tách 2 PR (< ~400 dòng mỗi PR) — **C0.1b-1** `Card`, `StatCard`, `Badge`, `StatusDot`, `Progress` + 3 góp ý dưới; **C0.1b-2** `Avatar` / `AvatarStack`, `Skeleton`, `EmptyState`, `Toast`, trang mẫu. `StatCard` nhận `null` → "—" khớp đầu ra chỉ số của B0.1a (không phụ thuộc chờ nhau). nhánh mới từ `main` mới nhất (≥ `e105a44`). Người review: Dev B (còn vắng → chủ dự án). Kèm 3 góp ý nhẹ từ review #61:
     1. `Button asChild` đang bỏ `disabled` → truyền xuống phần tử con, hoặc ghi rõ trong comment.
     2. `IconButton` bị khoá / đang tải không hiện tooltip (nút khoá không nhận chuột).
     3. Mỗi tooltip một Provider → rê qua dãy nút phải chờ 400 ms từng cái; xem lại khi có thanh công cụ nhiều nút.
@@ -340,9 +341,12 @@ Tiến độ:
 
 ## Việc tiếp theo
 - **Tới hết tuần 6 (chủ dự án quyết định 2026-11-30): agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới.**
-- **Test tay với Claude thật — một danh sách chung:** `docs/test-tay-claude-that.md` (T1 #19, T2 #20, T3 A1 #49, T4 "Hỏi" trên thẻ hoãn duyệt 7b, T5 dòng "Đang …" PR 1, T6 Blender thật). Mỗi mục có bước bấm + phải thấy gì + bảng kết quả; chủ dự án test dần, xong mục nào ghi ngày vào bảng đó và dòng tương ứng ở đây.
+- **Test tay với Claude thật — xong 2026-12-05** (`docs/test-tay-claude-that.md`, bảng Kết quả): T2–T6 ổn. T1 (#19) đúng thiết kế, 3 ghi nhận:
+  1. Đã nhắc đường dẫn vẫn phải chọn trong hộp thoại → cố ý (người dùng tự xác nhận); hộp thoại đã mở sẵn thư mục gợi ý. Cảm giác "trợ lý không tự tìm" — cân nhắc làm rõ chữ trên thẻ (mảng A).
+  2. Cuộc mới phải cấp lại thư mục → quyền theo từng cuộc. Nay có phản hồi thật cho ý "thư mục gần đây": chọn nhanh thư mục đã dùng ngay trên thẻ xin quyền (dùng lại danh sách của #63, không mang quyền sửa cũ). Mảng A, sau tuần 6 hoặc nếu chủ dự án coi là sửa lỗi.
+  3. Bước 5 tài liệu viết sai: hồ sơ Unity chỉ chặn SỬA `Library/`, `.meta`, không chặn đọc (`projectProfile.ts`) — đã sửa bước 5.
 0. Đợt "giống Claude": PR 5 (#30, #32), PR 6 (#34), PR 7a (#36), PR 7b (#38), nháp theo cuộc (#39), PR 8a (#40, #42), PR 8b (#44, #45) xong. Còn treo: repo `MMC-Studio/team-skill` (chờ tạo, public, có `.claude-plugin/marketplace.json` → PR thêm vào `resources/plugin-sources.json`); OAuth cho MCP từ kho (chưa làm). "Dùng địa chỉ ẩn danh" cho MCP: KHÔNG làm (xem Quyết định đã duyệt).
-1. Test tay với Claude thật: #19 (chế độ Tự do, nhắc đường dẫn dự án Unity → thẻ xin quyền) và #20 (trả lời một câu cũ của trợ lý xem nó có hiểu đúng ngữ cảnh không) — bước cụ thể: T1, T2 trong `docs/test-tay-claude-that.md`.
+1. Test tay #19 / #20 với Claude thật: xong 2026-12-05 (T1, T2).
 2. Các mức quyền thêm — kế hoạch đã duyệt 2026-11-22 (xem "Quyết định đã duyệt" → Các mức quyền thêm). symlink (#47) và A1 (#49) xong. **PR B tách hai** (duyệt 2026-11-23): **B1** nhật ký (#51) → **B2** quyền + thu hồi (#52), đều đã merge. **A2** (#53) đã merge (Unity / Blender). **C** (#54) đã merge (sửa không hỏi lại suốt phiên, 2 giờ / 50 file, vẫn hỏi file dẫn tới chạy lệnh, hoàn tác 7 ngày). **D** (#55) đã merge 2026-11-24 — **xong cả đợt**. Ghi chú cũ: "sửa không hỏi lại suốt phiên"; chạy lệnh theo danh sách cho phép (build Unity batchmode, `blender --background --python`, git status) — vẫn phải hỏi; thêm thư mục phụ; trang Cài đặt liệt kê quyền đang cấp + nhật ký thao tác; "thư mục gần đây" nếu team thấy phải cấp lại nhiều lần.
 3. Để sau: thao tác chuột/bàn phím (chỉ khi người dùng đồng ý riêng); A2A + mở kết nối ra LAN (chỉ có đề xuất trong `docs/agents.md`).
    - **Agent test riêng + nhiều agent phối hợp** — CHƯA làm trước giai đoạn 3 (khoảng tuần 15–22 trong lộ trình của chủ dự án); không thiết kế chi tiết, không code. Agent chính làm quản lý; gửi yêu cầu test cho agent test; agent test chạy test rồi gửi lại báo cáo kèm góp ý, KHÔNG sửa file (chỉ agent chính sửa code → không xung đột). Giao diện nhiều khung chat song song (kiểu coordinator → worker). Ràng buộc: (1) chạy test = chạy code, nên lệnh test phải qua thẻ duyệt / allowlist như A1, A2; (2) bắt buộc có điểm dừng: trần số vòng gửi qua lại, trần ngân sách, dừng khi test xanh, người dùng duyệt ở các mốc; (3) báo rõ mức tốn hạn mức khi chạy nhiều phiên song song; (4) cân nhắc A2A trong `docs/agents.md`.

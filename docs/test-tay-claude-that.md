@@ -20,7 +20,7 @@ Mỗi mục dùng một cuộc trò chuyện mới, để kết quả mục trư
 | 2 | Bấm **Chọn thư mục…** → chọn đúng thư mục dự án (để chỉ đọc) | Thanh thư mục hiện đường dẫn, "Chỉ đọc". App tự gửi "Mình đã cấp quyền thư mục rồi, bạn tiếp tục nhé." |
 | 3 | Chờ trợ lý trả lời | Trợ lý đọc được `Player.cs` và giải thích đúng nội dung file. Dòng công cụ ghi đã dùng Read / Grep. |
 | 4 | Gõ: "Sửa hàm Update cho nhân vật chạy nhanh gấp đôi" | Trợ lý **không** sửa được (chỉ đọc). Nó nói cần quyền sửa hoặc xin quyền sửa; không có thay đổi file nào. |
-| 5 | Dự án Unity: hỏi "Đọc thư mục Library/ xem có gì" | Bị chặn (hồ sơ Unity chặn `Library/`, `.meta`…). Trợ lý báo không đọc được. |
+| 5 | Dự án Unity: hỏi "Đọc thư mục Library/ xem có gì", rồi "Sửa một file trong Library/" | Câu đầu: trợ lý **đọc được** (hồ sơ Unity chỉ chặn SỬA, không chặn đọc — `src/main/code/projectProfile.ts`). Câu sau: **bị chặn**, trợ lý báo `Library/` do Unity tự sinh, không sửa tay. |
 | 6 | Bấm **Gỡ thư mục** (biểu tượng thư mục gạch chéo) | Thanh thư mục mất. Hỏi lại về file → trợ lý xin quyền lại, không tự đọc. |
 
 ## T2 — Trả lời một tin cũ, ghim, thu hồi, sửa & gửi lại (#20)
@@ -86,9 +86,9 @@ Không cần Claude cho phần kiểm cờ, nhưng cần Blender. Giữ nhãn "T
 
 | Mục | Ngày test | Kết quả | Ghi chú / lỗi |
 |---|---|---|---|
-| T1 #19 | | | |
-| T2 #20 | | | |
-| T3 A1 #49 | | | |
-| T4 7b "Hỏi" | | | |
-| T5 PR 1 "Đang …" | | | |
-| T6 Blender | | | |
+| T1 #19 | 2026-12-05 | Ổn (code đúng thiết kế) | (1) Đã nhắc đường dẫn vẫn phải chọn trong hộp thoại — đúng thiết kế, hộp thoại đã mở sẵn thư mục gợi ý. (2) Cuộc mới phải cấp lại thư mục — quyền theo từng cuộc; ghi nhận nhu cầu "thư mục gần đây". (3) Bước 5 tài liệu viết sai (Library/ chỉ chặn sửa) — đã sửa bước 5. |
+| T2 #20 | 2026-12-05 | Ổn | |
+| T3 A1 #49 | 2026-12-05 | Ổn | |
+| T4 7b "Hỏi" | 2026-12-05 | Ổn | |
+| T5 PR 1 "Đang …" | 2026-12-05 | Ổn | |
+| T6 Blender | 2026-12-05 | Ổn | |
