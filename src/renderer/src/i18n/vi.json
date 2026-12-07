@@ -37,5 +37,8 @@
   "errors": {
     "generic": "Có lỗi xảy ra: {{message}}",
     "notFound": "Không tìm thấy trang"
+  },
+  "ui": {
+    "noData": "Chưa đủ dữ liệu"
   }
 }

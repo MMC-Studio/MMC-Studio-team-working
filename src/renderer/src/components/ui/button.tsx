@@ -1,11 +1,11 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { LoaderCircle } from 'lucide-react'
 import { Slot } from 'radix-ui'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
 import { cn } from '@renderer/lib/utils'
 
 const buttonVariants = cva(
-  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,scale] duration-(--dur-fast) ease-(--ease-out) outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50 motion-ok:active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0',
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,scale] duration-(--dur-fast) ease-(--ease-out) outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 motion-ok:active:scale-[0.97] motion-ok:aria-disabled:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -34,21 +34,56 @@ export type ButtonProps = ComponentProps<'button'> &
     asChild?: boolean
     /** Đang xử lý: vòng xoay thay chữ (giữ nguyên độ rộng), tự khoá nút. Không dùng cùng `asChild`. */
     loading?: boolean
+    /**
+     * Khi khoá (`disabled` / `loading`) vẫn nhận chuột + Tab: dùng `aria-disabled` thay thuộc tính `disabled`
+     * và chặn `onClick`. Để tooltip vẫn hiện trên nút bị khoá (IconButton bật sẵn) và nút không mất focus
+     * khi chuyển sang đang tải.
+     */
+    focusableWhenDisabled?: boolean
   }
 
-export function Button({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }: ButtonProps) {
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  loading = false,
+  focusableWhenDisabled = false,
+  disabled,
+  onClick,
+  children,
+  ...props
+}: ButtonProps) {
   if (asChild) {
+    // Phần tử con có thể là <a> (không có thuộc tính disabled) → khoá bằng aria-disabled + data-disabled
+    // (không nhận chuột, mờ đi), bỏ khỏi thứ tự Tab, chặn onClick. Phần tử con là <button> thì nhận cả `disabled`.
     return (
-      <Slot.Root className={cn(buttonVariants({ variant, size }), className)} {...props}>
+      <Slot.Root
+        className={cn(buttonVariants({ variant, size }), className)}
+        {...props}
+        {...(disabled
+          ? {
+              disabled: true,
+              'aria-disabled': true,
+              'data-disabled': '',
+              tabIndex: -1,
+              onClick: blockClick
+            }
+          : { onClick })}
+      >
         {children}
       </Slot.Root>
     )
   }
+  const locked = disabled || loading
+  const soft = locked && focusableWhenDisabled
   return (
     <button
       className={cn(buttonVariants({ variant, size }), className)}
-      disabled={disabled || loading}
+      disabled={locked && !soft}
+      aria-disabled={soft || undefined}
       aria-busy={loading || undefined}
+      onClick={soft ? blockClick : onClick}
       {...props}
     >
       {loading ? (
@@ -62,4 +97,10 @@ export function Button({ className, variant, size, asChild = false, loading = fa
       )}
     </button>
   )
+}
+
+/** Nút bị khoá mềm (aria-disabled): bấm không làm gì, kể cả không submit form. */
+function blockClick(e: MouseEvent): void {
+  e.preventDefault()
+  e.stopPropagation()
 }

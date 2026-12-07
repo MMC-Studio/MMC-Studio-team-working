@@ -10,7 +10,8 @@
     "buttons": "Buttons",
     "iconButtons": "Icon-only buttons (hover or Tab to see the tooltip)",
     "switches": "Switches",
-    "segmented": "Segmented control"
+    "segmented": "Segmented control",
+    "cards": "Cards, stats, badges, progress"
   },
   "demo": {
     "save": "Save",
@@ -32,6 +33,32 @@
     "dashboard": "Overview",
     "members": "Members",
     "tasks": "Tasks",
-    "reports": "Reports"
+    "reports": "Reports",
+    "lockedTip": "Locked — tooltip still shows",
+    "toolbar": "Formatting",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "link": "Insert link"
+    },
+    "statDone": "Tasks done",
+    "statLate": "Overdue tasks",
+    "statVelocity": "Team velocity",
+    "vsLastMonth": "vs last month",
+    "cardClickable": "Clickable card",
+    "cardOpened": "Clicked {{count}} times",
+    "cardStatic": "Static card",
+    "progress": "Progress",
+    "plan": "Free plan",
+    "planPro": "Pro plan",
+    "member": "Member",
+    "status": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "review": "Review",
+      "done": "Done",
+      "blocked": "Blocked"
+    }
   }
 }
