@@ -11,7 +11,10 @@
     "iconButtons": "Icon-only buttons (hover or Tab to see the tooltip)",
     "switches": "Switches",
     "segmented": "Segmented control",
-    "cards": "Cards, stats, badges, progress"
+    "cards": "Cards, stats, badges, progress",
+    "avatars": "Avatars",
+    "states": "Loading, empty, toasts",
+    "members": "Member card sample (for B1.3)"
   },
   "demo": {
     "save": "Save",
@@ -59,6 +62,23 @@
       "review": "Review",
       "done": "Done",
       "blocked": "Blocked"
-    }
+    },
+    "emptyTitle": "No tasks yet",
+    "emptyHint": "Tasks you create or are assigned will show up here.",
+    "toast": "Toast",
+    "toastSuccess": "Success toast",
+    "toastError": "Error toast",
+    "toastInfo": "Task link copied.",
+    "toastSaved": "Changes saved.",
+    "toastFailed": "Couldn't save changes, try again later.",
+    "fakeLoading": "Simulate loading",
+    "role": {
+      "lead": "Lead",
+      "member": "Member"
+    },
+    "nameCol": "Name",
+    "statusCol": "Status",
+    "tasksCol": "Tasks",
+    "doneCol": "Done"
   }
 }

@@ -1,21 +1,28 @@
-import { Bold, Italic, LayoutGrid, Link, MoreHorizontal, Plus, Settings, Table2, Trash2, Underline } from 'lucide-react'
+import { Bold, Inbox, Italic, LayoutGrid, Link, MoreHorizontal, Plus, Settings, Table2, Trash2, Underline } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACCENTS, MOTIONS, TASK_STATUSES, THEMES } from '@shared/schemas'
+import { Avatar, AvatarStack } from '@renderer/components/ui/avatar'
 import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Card, CardBody, CardHeader } from '@renderer/components/ui/card'
+import { EmptyState } from '@renderer/components/ui/empty-state'
 import { IconButton } from '@renderer/components/ui/icon-button'
 import { Progress } from '@renderer/components/ui/progress'
 import { Segmented } from '@renderer/components/ui/segmented'
+import { SkeletonCard, SkeletonText } from '@renderer/components/ui/skeleton'
 import { StatCard } from '@renderer/components/ui/stat-card'
 import { StatusDot } from '@renderer/components/ui/status-dot'
 import { Switch } from '@renderer/components/ui/switch'
+import { toast } from '@renderer/components/ui/toast-store'
 import { TooltipGroup } from '@renderer/components/ui/tooltip'
 import { cn } from '@renderer/lib/utils'
 import { usePreferences } from '@renderer/stores/preferences'
+import { MemberDemo } from './MemberDemo'
 
 const VARIANTS = ['default', 'destructive', 'outline', 'ghost', 'link'] as const
+// Tên tự đặt, không phải người thật.
+const PEOPLE = ['Lê Minh Anh', 'Trần Quốc Bảo', 'Phạm Thu Hà', 'Đỗ Gia Huy', 'Vũ Khánh Linh', 'Ngô Đức Nam'].map((name) => ({ name }))
 const FORMATS = [
   ['bold', Bold],
   ['italic', Italic],
@@ -78,6 +85,7 @@ export function UiKitPage() {
   const [loading, setLoading] = useState(false)
   const [on, setOn] = useState(true)
   const [opened, setOpened] = useState(0)
+  const [skeleton, setSkeleton] = useState(false)
   const [view, setView] = useState<'table' | 'cards'>('table')
   const [tab, setTab] = useState<'dashboard' | 'members' | 'tasks' | 'reports'>('dashboard')
 
@@ -212,6 +220,59 @@ export function UiKitPage() {
               </CardBody>
             </Card>
           </div>
+        </Section>
+
+        <Section id="avatars" title={t('sections.avatars')}>
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-2">
+              <Avatar name="Lê Minh Anh" />
+              <Avatar name="Trần Quốc Bảo" size="md" />
+              <Avatar name="Phạm Thu Hà" size="lg" />
+            </div>
+            <AvatarStack people={PEOPLE} max={4} />
+            <AvatarStack people={PEOPLE.slice(0, 3)} size="md" />
+          </div>
+        </Section>
+
+        <Section id="states" title={t('sections.states')}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-4">
+              <SkeletonCard />
+              <SkeletonText />
+            </div>
+            <Card>
+              <EmptyState
+                icon={<Inbox />}
+                title={t('demo.emptyTitle')}
+                description={t('demo.emptyHint')}
+                action={
+                  <Button size="pill">
+                    <Plus />
+                    {t('demo.add')}
+                  </Button>
+                }
+              />
+            </Card>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => toast(t('demo.toastInfo'))} data-testid="ui-kit-toast">
+              {t('demo.toast')}
+            </Button>
+            <Button variant="outline" onClick={() => toast(t('demo.toastSaved'), 'success')}>
+              {t('demo.toastSuccess')}
+            </Button>
+            <Button variant="outline" onClick={() => toast(t('demo.toastFailed'), 'error')}>
+              {t('demo.toastError')}
+            </Button>
+          </div>
+        </Section>
+
+        <Section id="members" title={t('sections.members')}>
+          <div className="mb-4 flex items-center gap-2 text-sm">
+            <Switch checked={skeleton} onChange={(e) => setSkeleton(e.target.checked)} id="ui-kit-skeleton" />
+            <label htmlFor="ui-kit-skeleton">{t('demo.fakeLoading')}</label>
+          </div>
+          <MemberDemo loading={skeleton} />
         </Section>
       </div>
     </div>
