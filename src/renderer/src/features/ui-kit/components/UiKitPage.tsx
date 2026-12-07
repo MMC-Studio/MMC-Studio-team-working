@@ -1,15 +1,27 @@
-import { LayoutGrid, Plus, Settings, Table2, Trash2 } from 'lucide-react'
+import { Bold, Italic, LayoutGrid, Link, MoreHorizontal, Plus, Settings, Table2, Trash2, Underline } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ACCENTS, MOTIONS, THEMES } from '@shared/schemas'
+import { ACCENTS, MOTIONS, TASK_STATUSES, THEMES } from '@shared/schemas'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Card, CardBody, CardHeader } from '@renderer/components/ui/card'
 import { IconButton } from '@renderer/components/ui/icon-button'
+import { Progress } from '@renderer/components/ui/progress'
 import { Segmented } from '@renderer/components/ui/segmented'
+import { StatCard } from '@renderer/components/ui/stat-card'
+import { StatusDot } from '@renderer/components/ui/status-dot'
 import { Switch } from '@renderer/components/ui/switch'
+import { TooltipGroup } from '@renderer/components/ui/tooltip'
 import { cn } from '@renderer/lib/utils'
 import { usePreferences } from '@renderer/stores/preferences'
 
 const VARIANTS = ['default', 'destructive', 'outline', 'ghost', 'link'] as const
+const FORMATS = [
+  ['bold', Bold],
+  ['italic', Italic],
+  ['underline', Underline],
+  ['link', Link]
+] as const
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -65,6 +77,7 @@ export function UiKitPage() {
   const { t } = useTranslation('ui-kit')
   const [loading, setLoading] = useState(false)
   const [on, setOn] = useState(true)
+  const [opened, setOpened] = useState(0)
   const [view, setView] = useState<'table' | 'cards'>('table')
   const [tab, setTab] = useState<'dashboard' | 'members' | 'tasks' | 'reports'>('dashboard')
 
@@ -114,7 +127,17 @@ export function UiKitPage() {
             <IconButton label={t('demo.add')} icon={<Plus />} data-testid="ui-kit-icon-add" />
             <IconButton label={t('demo.settings')} icon={<Settings />} variant="outline" />
             <IconButton label={t('demo.delete')} icon={<Trash2 />} size="icon-sm" />
+            <IconButton label={t('demo.lockedTip')} icon={<Trash2 />} disabled data-testid="ui-kit-icon-locked" />
+            <IconButton label={t('demo.loading')} icon={<Settings />} loading={loading} onClick={tryLoading} />
           </div>
+          {/* Thanh công cụ: rê sang nút kế bên thì tooltip hiện ngay, không chờ lại 400 ms. */}
+          <TooltipGroup>
+            <div role="toolbar" aria-label={t('demo.toolbar')} className="mt-4 inline-flex gap-0.5 rounded-lg bg-surface-2 p-0.5">
+              {FORMATS.map(([key, Icon]) => (
+                <IconButton key={key} size="icon-sm" label={t(`demo.format.${key}`)} icon={<Icon />} />
+              ))}
+            </div>
+          </TooltipGroup>
         </Section>
 
         <Section id="switches" title={t('sections.switches')}>
@@ -154,6 +177,40 @@ export function UiKitPage() {
               testId="ui-kit-tabs"
               items={(['dashboard', 'members', 'tasks', 'reports'] as const).map((v) => ({ value: v, label: t(`demo.${v}`) }))}
             />
+          </div>
+        </Section>
+
+        <Section id="cards" title={t('sections.cards')}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <StatCard label={t('demo.statDone')} value={128} delta={{ value: 8.2 }} hint={t('demo.vsLastMonth')} />
+            <StatCard label={t('demo.statLate')} value={6} delta={{ value: 20, good: 'down' }} hint={t('demo.vsLastMonth')} />
+            <StatCard label={t('demo.statVelocity')} value={null} />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Card onClick={() => setOpened((n) => n + 1)} data-testid="ui-kit-card-click">
+              <CardHeader
+                title={t('demo.cardClickable')}
+                description={t('demo.cardOpened', { count: opened })}
+                action={<IconButton size="icon-sm" label={t('demo.more')} icon={<MoreHorizontal />} />}
+              />
+              <CardBody className="space-y-3">
+                <Progress value={65} label={t('demo.progress')} />
+                <Progress value={30} tone="blocked" size="md" label={t('demo.progress')} />
+              </CardBody>
+            </Card>
+            <Card>
+              <CardHeader title={t('demo.cardStatic')} />
+              <CardBody className="flex flex-wrap gap-2">
+                <Badge>{t('demo.plan')}</Badge>
+                <Badge variant="strong">{t('demo.planPro')}</Badge>
+                <Badge variant="outline">{t('demo.member')}</Badge>
+                {TASK_STATUSES.map((s) => (
+                  <Badge key={s}>
+                    <StatusDot status={s}>{t(`demo.status.${s}`)}</StatusDot>
+                  </Badge>
+                ))}
+              </CardBody>
+            </Card>
           </div>
         </Section>
       </div>

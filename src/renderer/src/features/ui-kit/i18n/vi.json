@@ -10,7 +10,8 @@
     "buttons": "Nút",
     "iconButtons": "Nút chỉ có icon (rê chuột hoặc Tab để thấy tooltip)",
     "switches": "Công tắc",
-    "segmented": "Nhóm lựa chọn"
+    "segmented": "Nhóm lựa chọn",
+    "cards": "Thẻ, chỉ số, nhãn, tiến độ"
   },
   "demo": {
     "save": "Lưu",
@@ -32,6 +33,32 @@
     "dashboard": "Tổng quan",
     "members": "Thành viên",
     "tasks": "Task",
-    "reports": "Báo cáo"
+    "reports": "Báo cáo",
+    "lockedTip": "Bị khoá — tooltip vẫn hiện",
+    "toolbar": "Định dạng",
+    "format": {
+      "bold": "In đậm",
+      "italic": "In nghiêng",
+      "underline": "Gạch chân",
+      "link": "Chèn liên kết"
+    },
+    "statDone": "Task đã xong",
+    "statLate": "Task trễ hạn",
+    "statVelocity": "Tốc độ team",
+    "vsLastMonth": "so với tháng trước",
+    "cardClickable": "Thẻ bấm được",
+    "cardOpened": "Đã bấm {{count}} lần",
+    "cardStatic": "Thẻ tĩnh",
+    "progress": "Tiến độ",
+    "plan": "Gói Free",
+    "planPro": "Gói Pro",
+    "member": "Thành viên",
+    "status": {
+      "todo": "Cần làm",
+      "in_progress": "Đang làm",
+      "review": "Review",
+      "done": "Xong",
+      "blocked": "Bị chặn"
+    }
   }
 }
