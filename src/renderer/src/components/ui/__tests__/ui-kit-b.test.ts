@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '@renderer/i18n'
 import { Badge } from '../badge'
 import { Button } from '../button'
+import { Callout } from '../callout'
 import { Card } from '../card'
 import { IconButton } from '../icon-button'
 import { Progress } from '../progress'
@@ -85,6 +88,32 @@ describe('Badge, StatusDot, Card', () => {
   it('Badge: nền --surface-2 mặc định, đậm = màu nhấn', () => {
     expect(renderToStaticMarkup(h(Badge, null, 'Free'))).toContain('bg-surface-2')
     expect(renderToStaticMarkup(h(Badge, { variant: 'strong' as const }, 'Pro'))).toContain('bg-primary')
+  })
+
+  it('Badge cảnh báo / thành công / lỗi: nền + chữ lấy đúng biến theme', () => {
+    for (const tone of ['warning', 'success', 'destructive'] as const) {
+      const html = renderToStaticMarkup(h(Badge, { variant: tone }, 'x'))
+      expect(html).toContain(`bg-${tone}/15`)
+      expect(html).toContain(`text-${tone}`)
+    }
+  })
+
+  it('Callout: mặc định cảnh báo, icon + nội dung, className ghi đè cỡ chữ', () => {
+    const html = renderToStaticMarkup(h(Callout, { icon: h('svg'), className: 'text-sm', children: 'Chưa kiểm' }))
+    expect(html).toContain('border-warning/40')
+    expect(html).toContain('bg-warning/10')
+    expect(html).toContain('text-sm')
+    expect(html).not.toContain('text-xs')
+    expect(html).toContain('<svg></svg><div class="min-w-0 flex-1">Chưa kiểm</div>')
+    expect(renderToStaticMarkup(h(Callout, { tone: 'destructive', children: 'x' }))).toContain('border-destructive/40')
+  })
+
+  it('màu của Badge / Callout có trong theme (thiếu biến → Tailwind không sinh lớp, màu thành trong suốt)', () => {
+    const css = readFileSync(join(__dirname, '../../../styles.css'), 'utf8')
+    for (const tone of ['warning', 'success', 'destructive']) {
+      expect(css).toContain(`--color-${tone}: var(--${tone});`)
+      expect(css.match(new RegExp(`\\n\\s*--${tone}:`, 'g'))?.length).toBe(2) // sáng + tối
+    }
   })
 
   it('StatusDot: chấm màu biến theme của trạng thái + chữ', () => {

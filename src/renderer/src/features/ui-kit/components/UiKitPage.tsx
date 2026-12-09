@@ -1,10 +1,11 @@
-import { Bold, Inbox, Italic, LayoutGrid, Link, MoreHorizontal, Plus, Settings, Table2, Trash2, Underline } from 'lucide-react'
+import { AlertTriangle, Bold, CheckCircle2, Inbox, ShieldAlert, Italic, LayoutGrid, Link, MoreHorizontal, Plus, Settings, Table2, Trash2, Underline } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ACCENTS, MOTIONS, TASK_STATUSES, THEMES } from '@shared/schemas'
 import { Avatar, AvatarStack } from '@renderer/components/ui/avatar'
 import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Card, CardBody, CardHeader } from '@renderer/components/ui/card'
 import { EmptyState } from '@renderer/components/ui/empty-state'
 import { IconButton } from '@renderer/components/ui/icon-button'
@@ -212,6 +213,9 @@ export function UiKitPage() {
                 <Badge>{t('demo.plan')}</Badge>
                 <Badge variant="strong">{t('demo.planPro')}</Badge>
                 <Badge variant="outline">{t('demo.member')}</Badge>
+                <Badge variant="warning">{t('demo.badgeWarning')}</Badge>
+                <Badge variant="success">{t('demo.badgeSuccess')}</Badge>
+                <Badge variant="destructive">{t('demo.badgeError')}</Badge>
                 {TASK_STATUSES.map((s) => (
                   <Badge key={s}>
                     <StatusDot status={s}>{t(`demo.status.${s}`)}</StatusDot>
@@ -253,6 +257,15 @@ export function UiKitPage() {
                 }
               />
             </Card>
+          </div>
+          <div className="mt-4 space-y-2" data-testid="ui-kit-callouts">
+            <Callout icon={<AlertTriangle />}>{t('demo.calloutWarning')}</Callout>
+            <Callout tone="destructive" icon={<ShieldAlert />}>
+              {t('demo.calloutError')}
+            </Callout>
+            <Callout tone="success" icon={<CheckCircle2 />} className="text-sm">
+              {t('demo.calloutSuccess')}
+            </Callout>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => toast(t('demo.toastInfo'))} data-testid="ui-kit-toast">

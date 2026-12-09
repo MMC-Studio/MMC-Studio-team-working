@@ -79,6 +79,12 @@
     "nameCol": "Tên",
     "statusCol": "Trạng thái",
     "tasksCol": "Task",
-    "doneCol": "Hoàn thành"
+    "doneCol": "Hoàn thành",
+    "badgeWarning": "Chưa kiểm",
+    "badgeSuccess": "Đang bật",
+    "badgeError": "Lỗi",
+    "calloutWarning": "Plugin này chưa được kiểm duyệt. Chỉ cài nếu bạn tin nguồn của nó.",
+    "calloutError": "Không kết nối được. Kiểm tra lại mạng rồi thử lại.",
+    "calloutSuccess": "Đã kết nối, dữ liệu sẽ tự đồng bộ."
   }
 }
