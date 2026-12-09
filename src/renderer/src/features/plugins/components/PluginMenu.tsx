@@ -2,6 +2,7 @@ import { Ellipsis, Eye, Power, PowerOff, Settings2, ShieldCheck, Trash2 } from '
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@renderer/components/ui/dialog'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@renderer/components/ui/menu'
@@ -121,9 +122,7 @@ export function EnableDialog({ item, onClose }: { item: PluginItem; onClose(): v
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent title={t('enableDialog.title', { name })} data-testid="plugin-enable-dialog">
         <div className="space-y-4 text-sm">
-          <span className="inline-block rounded bg-orange-500/15 px-1.5 py-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300">
-            {t('state.experimental')}
-          </span>
+          <Badge variant="warning">{t('state.experimental')}</Badge>
           <EnableWarnings item={item} />
           <div className="flex justify-end gap-2">
             <DialogClose asChild>

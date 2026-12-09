@@ -56,7 +56,7 @@ export function McpReviewDialog({ server, onClose }: { server: McpServerInfo; on
             </span>
           </p>
           {review && (
-            <p className={review === 'first' ? 'text-xs text-muted-foreground' : 'rounded-md border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-xs'} data-testid="mcp-review-reason" data-review={review}>
+            <p className={review === 'first' ? 'text-xs text-muted-foreground' : 'rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs'} data-testid="mcp-review-reason" data-review={review}>
               {t(`mcpReview.${review}`)}
             </p>
           )}
@@ -77,7 +77,7 @@ export function McpReviewDialog({ server, onClose }: { server: McpServerInfo; on
                   <li key={tool.name} className="rounded-md border p-3" data-testid="mcp-review-tool" data-name={tool.name} data-changed={tool.changed}>
                     <p className="flex flex-wrap items-center gap-2">
                       <code className="font-semibold">{tool.name}</code>
-                      {tool.changed && <span className="rounded bg-orange-500/15 px-1 text-xs">{t('mcpReview.changed')}</span>}
+                      {tool.changed && <span className="rounded bg-warning/15 px-1 text-xs">{t('mcpReview.changed')}</span>}
                     </p>
                     <p className="mt-1 text-xs whitespace-pre-wrap">{tool.description || t('mcpReview.noDescription')}</p>
                     <details className="mt-1 text-xs">
