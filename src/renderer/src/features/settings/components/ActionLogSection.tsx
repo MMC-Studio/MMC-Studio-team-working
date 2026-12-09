@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ACTION_LOG_KINDS, ACTION_LOG_PAGE, type ActionLogDecision, type ActionLogItem, type ActionLogKind } from '@shared/actionLog'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Input, Select } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
 import { useSyncedState } from '@renderer/lib/sync'
-import { cn } from '@renderer/lib/utils'
 import { openRunConversation } from '@renderer/features/schedules/open'
 import { SettingRow } from './rows'
 
@@ -24,17 +24,21 @@ function blockedReason(detail: string | null, t: (key: string, opts?: Record<str
 
 const KIND_ICON: Record<ActionLogKind, LucideIcon> = { command: SquareTerminal, file_edit: FilePen, mcp: Plug, draft: Mail, unity: Box, blender: Shapes }
 
-/** Người dùng bấm đồng ý (một lần / luôn) → xanh lá; app tự chạy không ai bấm (auto) → tím, viền nét đứt — khác hẳn. */
+/**
+ * Người dùng bấm đồng ý (một lần / luôn) → xanh lá; app tự chạy không ai bấm (auto) → tím, viền nét đứt — khác hẳn.
+ * Tím / xanh dương mượn màu trạng thái task (`--status-review` / `--status-progress`) vì theme chưa có màu riêng
+ * cho "tự động" / "hoàn tác" — chỉ lấy màu, không mang nghĩa trạng thái task.
+ */
 const DECISION_TONE: Record<ActionLogDecision, string> = {
-  approved: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  always: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-  auto: 'border border-dashed border-violet-500/50 bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  approved: 'bg-success/10 text-success',
+  always: 'bg-success/10 text-success',
+  auto: 'border border-dashed border-status-review/50 bg-status-review/10 text-status-review',
   rejected: 'bg-muted text-muted-foreground',
   timeout: 'bg-muted text-muted-foreground',
   stopped: 'bg-muted text-muted-foreground',
-  blocked: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+  blocked: 'bg-warning/10 text-warning',
   // Người dùng bấm Hoàn tác (PR C) — xanh dương, khác Đồng ý / Tự duyệt.
-  undone: 'bg-sky-500/10 text-sky-700 dark:text-sky-300'
+  undone: 'bg-status-progress/10 text-status-progress'
 }
 
 /**
@@ -165,18 +169,14 @@ function ActionLogRow({ item, at, open }: { item: ActionLogItem; at: string; ope
           <span className="truncate font-mono text-xs" title={item.target} data-testid="action-log-target">
             {item.target}
           </span>
-          <span
-            className={cn('shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium', DECISION_TONE[item.decision])}
-            data-testid="action-log-decision"
-            data-decision={item.decision}
-          >
+          <Badge className={DECISION_TONE[item.decision]} data-testid="action-log-decision" data-decision={item.decision}>
             {item.kind === 'file_edit' && item.decision === 'always'
               ? t('actionLog.decisions.alwaysFileEdit')
               : t(`actionLog.decisions.${item.decision}`)}
-          </span>
+          </Badge>
         </div>
         {reason && (
-          <p className="mt-0.5 text-[11px] text-orange-700 dark:text-orange-300" data-testid="action-log-reason">
+          <p className="mt-0.5 text-[11px] text-warning" data-testid="action-log-reason">
             {reason}
           </p>
         )}

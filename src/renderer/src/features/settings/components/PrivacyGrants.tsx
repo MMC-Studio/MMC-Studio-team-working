@@ -2,6 +2,7 @@ import { Folder, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { PrivacyScheduleGrant, PrivacyStatus, ScheduleGrantKey } from '@shared/privacy'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
 import { optimistic, useSyncedState } from '@renderer/lib/sync'
@@ -91,15 +92,9 @@ function FoldersRow({ data, revoke, revokeExtra }: { data: PrivacyStatus; revoke
                     {f.path}
                   </div>
                 </div>
-                <span
-                  className={cn(
-                    'shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium',
-                    f.write ? 'bg-orange-500/10 text-orange-700 dark:text-orange-300' : 'bg-muted text-muted-foreground'
-                  )}
-                  data-testid="grant-folder-access"
-                >
+                <Badge variant={f.write ? 'warning' : 'default'} className={cn(!f.write && 'bg-muted text-muted-foreground')} data-testid="grant-folder-access">
                   {f.write ? t('privacy.readWrite') : t('privacy.readOnly')}
-                </span>
+                </Badge>
                 <Button
                   variant="outline"
                   size="sm"
@@ -120,14 +115,9 @@ function FoldersRow({ data, revoke, revokeExtra }: { data: PrivacyStatus; revoke
                       <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground" title={e.path}>
                         {e.path}
                       </span>
-                      <span
-                        className={cn(
-                          'shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium',
-                          e.write ? 'bg-orange-500/10 text-orange-700 dark:text-orange-300' : 'bg-muted text-muted-foreground'
-                        )}
-                      >
+                      <Badge variant={e.write ? 'warning' : 'default'} className={cn(!e.write && 'bg-muted text-muted-foreground')}>
                         {e.write ? t('privacy.readWriteAsk') : t('privacy.readOnly')}
-                      </span>
+                      </Badge>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -298,7 +288,7 @@ function StatusText({ on, testId }: { on: boolean; testId: string }) {
   const { t } = useTranslation('settings')
   return (
     <span
-      className={cn('shrink-0 text-xs', on ? 'font-medium text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground')}
+      className={cn('shrink-0 text-xs', on ? 'font-medium text-success' : 'text-muted-foreground')}
       data-testid={testId}
       data-on={on}
     >
