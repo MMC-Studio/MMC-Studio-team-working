@@ -1,25 +1,24 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@renderer/lib/utils'
+import { Badge } from '@renderer/components/ui/badge'
 
-const TONE: Record<string, string> = {
-  connected: 'bg-green-500/15 text-green-700 dark:text-green-300',
-  expired: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
-  connecting: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  code_sent: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  password_needed: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  disconnected: 'bg-muted text-muted-foreground'
+/** Đang chờ (đăng nhập / mã / mật khẩu) dùng màu "đang làm" của task: không phải lỗi, cũng chưa xong. */
+const PENDING = 'bg-status-progress/15 text-status-progress'
+
+const TONE: Record<string, { variant?: 'success' | 'warning'; className?: string }> = {
+  connected: { variant: 'success' },
+  expired: { variant: 'warning' },
+  connecting: { className: PENDING },
+  code_sent: { className: PENDING },
+  password_needed: { className: PENDING },
+  disconnected: { className: 'text-muted-foreground' }
 }
 
 export function ConnectionBadge({ state, testId }: { state: string; testId: string }) {
   const { t } = useTranslation('connectors')
   return (
-    <span
-      className={cn('rounded px-2 py-0.5 text-xs font-medium', TONE[state])}
-      data-testid={testId}
-      data-state={state}
-    >
+    <Badge {...TONE[state]} data-testid={testId} data-state={state}>
       {t(`state.${state}`)}
-    </span>
+    </Badge>
   )
 }
 

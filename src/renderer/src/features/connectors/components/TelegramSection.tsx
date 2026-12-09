@@ -73,7 +73,7 @@ function Credentials({
         >
           {t('save')}
         </Button>
-        {saved && <span className="text-xs text-green-700 dark:text-green-400">{t('saved')}</span>}
+        {saved && <span className="text-xs text-success">{t('saved')}</span>}
       </div>
     </div>
   )
@@ -253,7 +253,7 @@ function Chats({ status }: { status: TelegramStatus }) {
               {c.unread > 0 && <span className="rounded bg-muted px-1.5 text-xs">{c.unread}</span>}
               {(c.sensitive || c.locked) && (
                 <span
-                  className="flex items-center gap-1 text-xs text-orange-700 dark:text-orange-300"
+                  className="flex items-center gap-1 text-xs text-warning"
                   title={t(c.locked ? 'telegram.lockedHelp' : 'telegram.sensitiveHelp')}
                 >
                   <ShieldAlert className="size-3.5" />

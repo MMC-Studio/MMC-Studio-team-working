@@ -10,6 +10,7 @@ import {
   type GmailStatus
 } from '@shared/connectors'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Input, Label, Textarea } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
 import { daysLeft, invalid, isError, parseBlocked, safeCall, useConnectors } from '../store'
@@ -72,7 +73,7 @@ function Credentials({
         >
           {t('save')}
         </Button>
-        {saved && <span className="text-xs text-green-700 dark:text-green-400">{t('saved')}</span>}
+        {saved && <span className="text-xs text-success">{t('saved')}</span>}
       </div>
     </div>
   )
@@ -174,20 +175,15 @@ function AccountRow({ account, busy }: { account: GmailAccountStatus; busy: bool
       </label>
 
       {account.connection === 'expired' && (
-        <p
-          className="flex items-start gap-2 rounded-md bg-orange-500/10 p-2 text-xs text-orange-800 dark:text-orange-200"
-          role="alert"
-          data-testid="gmail-expired"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+        <Callout icon={<TriangleAlert />} role="alert" data-testid="gmail-expired">
           {t('gmail.expired')}
-        </p>
+        </Callout>
       )}
       {connected && left !== null && (
         <p
           className={
             left <= 1
-              ? 'text-xs text-orange-700 dark:text-orange-300'
+              ? 'text-xs text-warning'
               : 'text-xs text-muted-foreground'
           }
           data-testid="gmail-expiry"
