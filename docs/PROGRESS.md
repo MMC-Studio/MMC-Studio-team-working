@@ -4,7 +4,7 @@
 - `main` ở `6a7278f` (merge #65), không có PR đang mở.
 - **Quyết định 2026-11-30:** tới hết tuần 6 của lộ trình học, mảng agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới. Test tay T1–T6 (`docs/test-tay-claude-that.md`) **xong 2026-12-05**: T2–T6 ổn; T1 ổn về code, có 2 góp ý UX + bước 5 của tài liệu viết sai (đã sửa) — xem "Việc tiếp theo".
 - **Dev B:** quay lại 2026-12-07, bắt đầu dev từ đầu; làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (quyết 2026-12-07).
-- **Dev C:** C0.1 xong — #61 (C0.1a) merge 2026-12-03, #68 (C0.1b-1) và #69 (C0.1b-2) merge 2026-12-07. Chờ lead giao việc tiếp theo.
+- **Dev C:** C0.1 xong — #61 (C0.1a) merge 2026-12-03, #68 (C0.1b-1) và #69 (C0.1b-2) merge 2026-12-07. Việc tiếp theo (duyệt 2026-12-09): **C0.2** — đưa bộ giao diện vào các trang của mảng C (`docs/tasks/c0.2-apply-ui-kit.md`).
 
 ## Đã xong (đã merge vào main)
 | PR | Nội dung |
@@ -56,6 +56,7 @@
 | #58, #59, #60 | A0.1 — tách `bootstrap()` ra `src/main/boot/`, tách types / ipc / preload theo nhóm — test tay 2026-11-30 ổn |
 | #63 | Add folder cho ô nhập ở trang Dự án (pickId dùng một lần, chọn nhanh thư mục đã dùng, chip "Cần chọn lại" / "Không còn tồn tại", nháp ghi xuống đĩa ngay) — test tay 2026-11-30 ổn (8 bước phần sửa) |
 | #62, #64 | Docs: A0.1 xong + bài học 1.5; một danh sách test tay với Claude thật (`docs/test-tay-claude-that.md`) |
+| #72 | Thẻ xin quyền thư mục nói rõ vì sao vẫn phải tự chọn dù đã gõ đường dẫn (góp ý T1) — test tay 2026-12-09 ổn, merge 2026-12-09 |
 | #61 | C0.1a — bộ giao diện chung (Dev C): biến theme, Giảm chuyển động (Theo Windows / Luôn giảm / Không giảm; chỉ báo đang tải vẫn chạy), `Button` loading / pill, `Tooltip`, `IconButton`, `Switch`, `Segmented`, trang mẫu `#/ui-kit` chỉ bản dev — test tay 2026-12-03 ổn (11 bước), merge 2026-12-03 |
 
 ## Đang làm — 3 dev (bắt đầu 2026-11-26)
@@ -110,6 +111,7 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
       - 3 góp ý #61 đã xử lý: (1) `Button asChild` + `disabled` → phần tử con nhận `disabled` / `aria-disabled` / `data-disabled`, ra khỏi Tab; (2) `Button focusableWhenDisabled` (khoá bằng `aria-disabled`, chặn bấm) — `IconButton` bật sẵn nên khoá / đang tải vẫn có tooltip và không mất focus; (3) `TooltipGroup` cho thanh công cụ (chờ 400 ms ở nút đầu, nút kế bên hiện ngay; tooltip trong nhóm không tạo Provider riêng). Chưa bọc cả app: nơi có thanh công cụ tự bọc.
     - **C0.1b-2 `feat/c0.1b-2-ui-kit-data`** (**#69, đã merge 2026-12-07**; base đã chuyển sang `main` sau khi #68 merge): `Avatar` (ảnh https, lỗi ảnh → chữ viết tắt từ cuối tên) — `UserAvatar` nay chỉ gọi `Avatar`, HTML như cũ; `AvatarStack` (chồng ~25%, 1 chữ cái / người để không bị che, quá `max` → ô "+M", tooltip tên trong `TooltipGroup`); `Skeleton` / `SkeletonText` / `SkeletonAvatar` / `SkeletonCard` (dùng `animate-pulse`, vẫn chạy khi Giảm chuyển động); `EmptyState`; `Toast` (`toast(message, tone)`, tự tắt 4 s, lỗi 8 s, tối đa 3; `Toaster` gắn ở `AppShell`, thông báo lỗi lưu đồng bộ `SyncErrorToast` nay dùng chung `ToastView` và xếp chung chồng). Trang mẫu: Avatar, Đang tải / trống / thông báo, mẫu thẻ thành viên cho B1.3 (Bảng ↔ Thẻ, thẻ hiện dần lệch 30 ms, quy ước bảng: dòng cao, không kẻ dọc, dòng chọn nền `--surface-2`, công tắc giả lập đang tải).
     - Kiểm: lint / typecheck mã thoát 0, test renderer + shared xanh (Claude chạy trên Linux nên 8 test riêng Windows ở `src/main` đỏ y như trên `main` — CI Windows là chuẩn). Chụp ảnh sáng / tối + 5 màu nhấn bằng trình duyệt (vite + theme thật), CHƯA chạy trong Electron thật, CHƯA chạy e2e trên máy Claude (CI chạy).
+  - **C0.2 — việc tiếp theo** (chủ dự án duyệt 2026-12-09, tài liệu `docs/tasks/c0.2-apply-ui-kit.md`): kit đã đủ nhưng chưa trang nào dùng; trang của C còn ~128 màu Tailwind viết cứng (plugins 42, settings 33, schedules 27, connectors 26). 5 PR: C0.2-0 thêm biến thể `Badge` warning / success / destructive → plugins → schedules → connectors → settings. Chỉ thay thành phần + màu, không đổi bố cục / hành vi; ảnh trước / sau sáng + tối. Dashboard mẫu giống video tham khảo: để sau tuần 6.
   - Ràng buộc C0.1b: không sửa `features/chat` (Composer) và `features/projects` (mảng của Dev A). Ràng buộc (lead quyết 2026-11-30): không thêm thư viện mới khi chưa hỏi; chỉ animate `transform` / `opacity`; IPC / kiểu / preload mảng C đặt trong `src/shared/ipc/integrations.ts`, `src/shared/api/integrations.ts`, `src/preload/api/integrations.ts`.
 
 ## Các mức quyền thêm — xong cả đợt (2026-11-24)
@@ -348,7 +350,7 @@ Tiến độ:
 ## Việc tiếp theo
 - **Tới hết tuần 6 (chủ dự án quyết định 2026-11-30): agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới.**
 - **Test tay với Claude thật — xong 2026-12-05** (`docs/test-tay-claude-that.md`, bảng Kết quả): T2–T6 ổn. T1 (#19) đúng thiết kế, 3 ghi nhận:
-  1. Đã nhắc đường dẫn vẫn phải chọn trong hộp thoại → cố ý (người dùng tự xác nhận); hộp thoại đã mở sẵn thư mục gợi ý. Cảm giác "trợ lý không tự tìm" → **đang sửa chữ trên thẻ** (#72 `fix/folder-access-why-pick`, chủ dự án chọn 2026-12-09, tính là sửa lỗi trong tuần 1–6): thêm dòng "trợ lý không tự mở thư mục, kể cả khi bạn đã gõ đường dẫn… hộp thoại mở sẵn ở thư mục gợi ý (nếu có trên máy)". Phát hiện kèm: khoá cũ `folderAccess.hint` có trong i18n nhưng không component nào hiển thị → thay bằng `whyPick` / `whyPickSuggested`. Không đổi cách hoạt động.
+  1. Đã nhắc đường dẫn vẫn phải chọn trong hộp thoại → cố ý (người dùng tự xác nhận); hộp thoại đã mở sẵn thư mục gợi ý. Cảm giác "trợ lý không tự tìm" → **đã sửa chữ trên thẻ** (#72, merge 2026-12-09, test tay ổn `fix/folder-access-why-pick`, chủ dự án chọn 2026-12-09, tính là sửa lỗi trong tuần 1–6): thêm dòng "trợ lý không tự mở thư mục, kể cả khi bạn đã gõ đường dẫn… hộp thoại mở sẵn ở thư mục gợi ý (nếu có trên máy)". Phát hiện kèm: khoá cũ `folderAccess.hint` có trong i18n nhưng không component nào hiển thị → thay bằng `whyPick` / `whyPickSuggested`. Không đổi cách hoạt động.
   2. Cuộc mới phải cấp lại thư mục → quyền theo từng cuộc. Nay có phản hồi thật cho ý "thư mục gần đây": chọn nhanh thư mục đã dùng ngay trên thẻ xin quyền (dùng lại danh sách của #63, không mang quyền sửa cũ). Mảng A, sau tuần 6 hoặc nếu chủ dự án coi là sửa lỗi.
   3. Bước 5 tài liệu viết sai: hồ sơ Unity chỉ chặn SỬA `Library/`, `.meta`, không chặn đọc (`projectProfile.ts`) — đã sửa bước 5.
 0. Đợt "giống Claude": PR 5 (#30, #32), PR 6 (#34), PR 7a (#36), PR 7b (#38), nháp theo cuộc (#39), PR 8a (#40, #42), PR 8b (#44, #45) xong. Còn treo: repo `MMC-Studio/team-skill` (chờ tạo, public, có `.claude-plugin/marketplace.json` → PR thêm vào `resources/plugin-sources.json`); OAuth cho MCP từ kho (chưa làm). "Dùng địa chỉ ẩn danh" cho MCP: KHÔNG làm (xem Quyết định đã duyệt).
