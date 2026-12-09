@@ -361,7 +361,8 @@
   "folderAccess": {
     "title": "Trợ lý xin quyền đọc một thư mục",
     "titleWrite": "Trợ lý xin quyền đọc và sửa một thư mục",
-    "hint": "Cuộc trò chuyện: {{title}}. Bạn tự chọn thư mục — trợ lý chỉ thấy đúng thư mục đó.",
+    "whyPick": "Trợ lý không tự mở thư mục, kể cả khi bạn đã gõ đường dẫn trong tin nhắn: bạn bấm \"Chọn thư mục…\" để tự xác nhận. Trợ lý chỉ thấy đúng thư mục bạn chọn.",
+    "whyPickSuggested": "Trợ lý không tự mở thư mục, kể cả khi bạn đã gõ đường dẫn trong tin nhắn: bạn bấm \"Chọn thư mục…\" để tự xác nhận. Hộp thoại mở sẵn ở thư mục gợi ý (nếu thư mục đó có trên máy). Trợ lý chỉ thấy đúng thư mục bạn chọn.",
     "suggested": "Trợ lý gợi ý:",
     "write": "Cho phép sửa file",
     "writeHint": "Mỗi lần sửa vẫn hiện diff để bạn Đồng ý / Từ chối. File nhị phân (.blend, .drp…) và thư mục tự sinh (Library/, .meta…) luôn bị chặn.",

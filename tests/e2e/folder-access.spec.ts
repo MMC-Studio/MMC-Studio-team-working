@@ -47,6 +47,16 @@ test('chế độ Tự do: trợ lý xin quyền → người dùng chọn thư 
   await expect(card).toBeVisible({ timeout: 20_000 })
   await expect(card).toContainText('Xem script EnemyMoving')
   await expect(card).toContainText('D:\\unity\\3DCo_Ban')
+  // Nói rõ vì sao vẫn phải tự chọn dù đã có đường dẫn (test tay T1).
+  await expect(page.getByTestId('folder-access-why')).toContainText('kể cả khi bạn đã gõ đường dẫn')
+  await expect(page.getByTestId('folder-access-why')).toContainText('mở sẵn ở thư mục gợi ý')
+  for (const theme of ['light', 'dark'] as const) {
+    if ((await page.evaluate(() => document.documentElement.classList.contains('dark'))) !== (theme === 'dark')) {
+      await page.getByTestId('theme-toggle').click()
+    }
+    await card.screenshot({ path: `test-results/folder-access-why-${theme}.png` })
+  }
+  await page.getByTestId('theme-toggle').click()
   await page.getByTestId('folder-access-choose').click()
 
   await expect(card).toHaveCount(0, { timeout: 1_000 })
