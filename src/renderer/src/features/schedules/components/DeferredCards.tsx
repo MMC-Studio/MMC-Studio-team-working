@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { DEFERRED_QUESTIONS_MAX, type DeferredActionResult, type DeferredCard, type DeferredFile } from '@shared/deferred'
 import { DiffView } from '@renderer/components/DiffView'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Textarea } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
 import { optimistic, useSyncedState } from '@renderer/lib/sync'
@@ -146,17 +147,17 @@ function FileRow({ file: f, open, onApprove, onReject }: { file: DeferredFile; o
           </code>
         </button>
         {f.isNew && <span className="text-xs text-muted-foreground">{t('deferred.newFile')}</span>}
-        <span className="text-xs text-green-600">+{f.added}</span>
-        <span className="text-xs text-red-600">−{f.removed}</span>
+        <span className="text-xs text-success">+{f.added}</span>
+        <span className="text-xs text-destructive">−{f.removed}</span>
         {f.versions > 1 && <span className="rounded-full bg-muted px-2 text-xs text-muted-foreground">{t('deferred.version', { n: f.versions })}</span>}
         <span
           className={cn(
             'ml-auto text-xs',
             shown === 'applied'
-              ? 'text-green-700 dark:text-green-400'
+              ? 'text-success'
               : shown === 'pending' || shown === 'closed'
                 ? 'text-muted-foreground'
-                : 'text-orange-700 dark:text-orange-300'
+                : 'text-warning'
           )}
           data-testid="deferred-file-status"
         >
@@ -176,7 +177,7 @@ function FileRow({ file: f, open, onApprove, onReject }: { file: DeferredFile; o
         )}
       </div>
       {f.error && (
-        <p className="flex items-start gap-1.5 text-xs text-orange-700 dark:text-orange-300" data-testid="deferred-file-error">
+        <p className="flex items-start gap-1.5 text-xs text-warning" data-testid="deferred-file-error">
           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
           {t(`deferred.fileError.${f.error}`)}
         </p>
@@ -205,10 +206,9 @@ function DraftCard({ card, set }: { card: Extract<DeferredCard, { kind: 'draft' 
         </p>
       </div>
       {d.unknownRecipients.length > 0 && (
-        <p className="flex items-start gap-2 rounded-md border border-orange-500/40 bg-orange-500/10 px-3 py-2" role="alert" data-testid="deferred-unknown">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-orange-600 dark:text-orange-400" />
-          <span>{t('deferred.unknown', { list: d.unknownRecipients.join(', ') })}</span>
-        </p>
+        <Callout icon={<AlertTriangle />} className="text-sm" role="alert" data-testid="deferred-unknown">
+          {t('deferred.unknown', { list: d.unknownRecipients.join(', ') })}
+        </Callout>
       )}
       {d.account && (
         <p>
@@ -227,7 +227,7 @@ function DraftCard({ card, set }: { card: Extract<DeferredCard, { kind: 'draft' 
         <p className="rounded-md bg-muted/60 px-3 py-2 whitespace-pre-wrap">{d.body}</p>
       )}
       {d.error && (
-        <p className="text-xs text-orange-700 dark:text-orange-300" data-testid="deferred-draft-error">
+        <p className="text-xs text-warning" data-testid="deferred-draft-error">
           {t(`deferred.draftError.${d.error}`, { defaultValue: t('deferred.draftError.generic', { code: d.error }) })}
         </p>
       )}

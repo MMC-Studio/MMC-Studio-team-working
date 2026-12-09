@@ -63,7 +63,7 @@ function EnableBody({ onClose }: { onClose(enabled: boolean): void }) {
             <ul className="space-y-2" data-testid="schedules-enable-warnings">
               {(['appOpen', 'quota', 'grants', 'readOnly', 'limit'] as const).map((k) => (
                 <li key={k} className="flex gap-2">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-orange-600 dark:text-orange-400" />
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" />
                   <span>{t(`enable.warn.${k}`, { max: SCHEDULE_DAILY_RUNS })}</span>
                 </li>
               ))}

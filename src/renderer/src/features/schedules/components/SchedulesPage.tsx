@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { SCHEDULE_MAX, type Schedule } from '@shared/schedules'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { reportSaveError } from '@renderer/lib/sync'
 import { cn } from '@renderer/lib/utils'
 import { ChatLayout, SidebarToggle } from '@renderer/features/chat/layout/ChatLayout'
@@ -42,16 +44,14 @@ export function StatusBanner() {
   return (
     <div className="space-y-2 pb-4">
       {settings.pausedAll && (
-        <p className="flex items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm" data-testid="schedules-paused-banner">
-          <Pause className="size-4 shrink-0" />
+        <Callout icon={<Pause />} className="text-sm" data-testid="schedules-paused-banner">
           {t(settings.pauseReason === 'hotkey' ? 'banner.pausedHotkey' : 'banner.paused')}
-        </p>
+        </Callout>
       )}
       {!settings.pausedAll && settings.pausedUntil && (
-        <p className="flex items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm" data-testid="schedules-quota-banner">
-          <TriangleAlert className="size-4 shrink-0" />
+        <Callout icon={<TriangleAlert />} className="text-sm" data-testid="schedules-quota-banner">
           {t('banner.quota')}
-        </p>
+        </Callout>
       )}
       {running && (
         <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm" data-testid="schedules-running-banner">
@@ -189,14 +189,14 @@ function ScheduleRow({
         <span className="flex items-center gap-2">
           <span className="truncate text-sm font-medium">{s.name}</span>
           {s.pending > 0 && (
-            <span className="rounded-full bg-orange-500/15 px-1.5 text-[11px] font-medium text-orange-700 dark:text-orange-300" data-testid="schedule-pending">
+            <Badge variant="warning" data-testid="schedule-pending">
               {t('pendingCount', { count: s.pending })}
-            </span>
+            </Badge>
           )}
           {s.unseen > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-[11px] font-medium text-primary-foreground" data-testid="schedule-unseen">
+            <Badge variant="strong" data-testid="schedule-unseen">
               {s.unseen}
-            </span>
+            </Badge>
           )}
         </span>
         <span className="block truncate text-xs text-muted-foreground" data-testid="schedule-summary">
@@ -204,7 +204,7 @@ function ScheduleRow({
           {project && ` · ${project}`}
           {s.model === 'cheap' && ` · ${t('models.cheapShort')}`}
           {' · '}
-          <span className={cn((state === 'failures' || state === 'project_deleted') && 'text-orange-700 dark:text-orange-300')} data-testid="schedule-state">
+          <span className={cn((state === 'failures' || state === 'project_deleted') && 'text-warning')} data-testid="schedule-state">
             {state === 'on' || state === 'paused' || state === 'running'
               ? s.skipNext
                 ? t('state.skipNext')
