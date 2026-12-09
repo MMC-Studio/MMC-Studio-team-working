@@ -12,7 +12,13 @@ const badgeVariants = cva(
         /** Nhãn được nhấn: nền màu nhấn đậm. */
         strong: 'bg-primary text-primary-foreground',
         /** Không nền, chỉ viền: đặt trên nền `--surface-2` (thẻ lồng). */
-        outline: 'border text-muted-foreground'
+        outline: 'border text-muted-foreground',
+        /** Cảnh báo nhẹ (cần xem lại, sắp hết hạn…): nền + chữ `--warning`. */
+        warning: 'bg-warning/15 text-warning',
+        /** Đã ổn / đang bật: nền + chữ `--success`. */
+        success: 'bg-success/15 text-success',
+        /** Lỗi / bị chặn: nền + chữ `--destructive`. */
+        destructive: 'bg-destructive/15 text-destructive'
       }
     },
     defaultVariants: { variant: 'default' }
