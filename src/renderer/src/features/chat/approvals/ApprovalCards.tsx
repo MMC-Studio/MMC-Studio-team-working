@@ -272,6 +272,10 @@ function CurrentVersion({ card }: { card: ApprovalCard }) {
       {card.kind === 'folder' ? (
         <>
           <RequestView kind="folder" request={card.request} />
+          {/* Test tay T1: người dùng đã gõ đường dẫn mà vẫn phải chọn → nói rõ đó là bước xác nhận, không phải trợ lý "không tìm được". */}
+          <p className="text-xs text-muted-foreground" data-testid="folder-access-why">
+            {t(card.request.suggestedPath ? 'folderAccess.whyPickSuggested' : 'folderAccess.whyPick')}
+          </p>
           {card.request.extra ? (
             // Thư mục phụ (D) luôn chỉ đọc lúc thêm — người dùng tự tick sửa trên thanh thư mục.
             <p className="text-xs text-muted-foreground" data-testid="folder-access-extra">
