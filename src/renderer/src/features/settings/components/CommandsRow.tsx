@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { APP_EXE_NAMES, type AppProgram } from '@shared/commands'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
 import { optimistic, useSyncedState } from '@renderer/lib/sync'
@@ -37,7 +38,7 @@ export function CommandsRow() {
       }
     >
       {git && (
-        <p className={usable ? 'text-xs text-muted-foreground' : 'text-xs text-orange-700 dark:text-orange-300'} data-testid="commands-git-status">
+        <p className={usable ? 'text-xs text-muted-foreground' : 'text-xs text-warning'} data-testid="commands-git-status">
           {'error' in git
             ? git.error === 'too_old'
               ? t('commands.gitTooOld', { version: git.version ?? '?' })
@@ -82,7 +83,7 @@ export function AppRunRow({ program }: { program: AppProgram }) {
       setChoosing(false)
     }
   }
-  const warn = 'text-xs text-orange-700 dark:text-orange-300'
+  const warn = 'text-xs text-warning'
   return (
     <SettingRow
       id={id}
@@ -92,12 +93,9 @@ export function AppRunRow({ program }: { program: AppProgram }) {
         program === 'blender' ? (
           <span className="inline-flex items-center gap-2">
             {t(`dialog.items.${id}.label`)}
-            <span
-              className="rounded bg-orange-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-orange-700 dark:text-orange-300"
-              data-testid="commands-blender-experimental"
-            >
+            <Badge variant="warning" data-testid="commands-blender-experimental">
               {t('commands.experimental')}
-            </span>
+            </Badge>
           </span>
         ) : undefined
       }
