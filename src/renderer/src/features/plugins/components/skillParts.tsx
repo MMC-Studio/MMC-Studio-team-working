@@ -72,7 +72,7 @@ export function PreviewDialog({
             {t('skills.preview.origin')}: <code>{preview.origin}</code>
           </p>
           {preview.replaces && (
-            <p className="text-amber-700 dark:text-amber-400">{t('skills.preview.replaces')}</p>
+            <p className="text-warning">{t('skills.preview.replaces')}</p>
           )}
           <SkillBody body={preview.body} />
           <div>

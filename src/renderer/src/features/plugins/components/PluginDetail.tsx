@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import type { SkillDetail } from '@shared/skills'
+import { Badge } from '@renderer/components/ui/badge'
 import { api } from '@renderer/lib/api'
 import { ChatLayout, SidebarToggle } from '@renderer/features/chat/layout/ChatLayout'
 import { AgentsPanel } from '@renderer/features/agents/components/AgentsPanel'
@@ -39,9 +40,7 @@ function DetailLayout({ item, title, experimental, children }: { item?: PluginIt
               <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold" data-testid="plugin-detail-name">
                 {title}
                 {experimental && (
-                  <span className="rounded bg-orange-500/15 px-1.5 py-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300">
-                    {t('state.experimental')}
-                  </span>
+                  <Badge variant="warning">{t('state.experimental')}</Badge>
                 )}
                 {item && <PluginBadges item={item} />}
               </h1>
@@ -169,7 +168,7 @@ function SkillPage({ source, name, item }: { source: 'user' | 'builtin' | 'plugi
           {detail.plugin && (
             <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs" data-testid="skill-store-note">
               {t('plugins:store.skillNote', { plugin: detail.plugin.name })}
-              {detail.plugin.modified && <span className="mt-1 block text-orange-700 dark:text-orange-300">{t('plugins:store.modified')}</span>}
+              {detail.plugin.modified && <span className="mt-1 block text-warning">{t('plugins:store.modified')}</span>}
             </p>
           )}
           <p className="text-xs text-muted-foreground">{t('settings:skills.howToCall')}</p>

@@ -18,7 +18,9 @@ import type {
 import { mcpInstallable } from '@shared/pluginStore'
 import { matchesAllWords } from '@shared/text'
 import { DiffView } from '@renderer/components/DiffView'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Dialog, DialogClose, DialogContent } from '@renderer/components/ui/dialog'
 import { Input, Label, Select } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
@@ -36,19 +38,19 @@ export function SourceBadge({ builtin, removed }: { builtin: boolean; removed?: 
   const { t } = useTranslation('plugins')
   if (removed)
     return (
-      <span className="rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground" data-testid="store-source-removed">
+      <Badge className="text-muted-foreground" data-testid="store-source-removed">
         {t('store.sourceRemoved')}
-      </span>
+      </Badge>
     )
   return builtin ? (
-    <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-px text-[11px] text-primary" data-testid="store-source-builtin">
-      <ShieldCheck className="size-3" />
+    <Badge className="bg-primary/10 text-primary" data-testid="store-source-builtin">
+      <ShieldCheck />
       {t('store.sourceBuiltin')}
-    </span>
+    </Badge>
   ) : (
-    <span className="rounded bg-orange-500/15 px-1.5 py-px text-[11px] text-orange-700 dark:text-orange-300" data-testid="store-source-user">
+    <Badge variant="warning" data-testid="store-source-user">
       {t('store.sourceUser')}
-    </span>
+    </Badge>
   )
 }
 
@@ -123,13 +125,10 @@ export function DiscoverView({ query }: { query: string }) {
       {data?.catalog.sources
         .flatMap((s) => (s.status === 'error' ? [{ repo: s.repo, error: s.error, retryAt: s.retryAt }] : s.stale ? [{ repo: s.repo, ...s.stale }] : []))
         .map((s) => (
-          <p key={s.repo} className="flex items-start gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm" data-testid="store-source-error">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-            <span>
-              <code>{s.repo}</code>:{' '}
-              {t(`store.errors.${s.error}`, { time: s.retryAt ? new Date(s.retryAt).toLocaleTimeString() : '' })}
-            </span>
-          </p>
+          <Callout key={s.repo} icon={<AlertTriangle />} className="text-sm" data-testid="store-source-error">
+            <code>{s.repo}</code>:{' '}
+            {t(`store.errors.${s.error}`, { time: s.retryAt ? new Date(s.retryAt).toLocaleTimeString() : '' })}
+          </Callout>
         ))}
 
       {data && data.installed.length > 0 && (
@@ -152,14 +151,14 @@ export function DiscoverView({ query }: { query: string }) {
                     <span className="text-sm font-medium">{p.name}</span>
                     <SourceBadge builtin={p.source.builtin} removed={p.sourceRemoved} />
                     {p.modified && (
-                      <span className="rounded bg-orange-500/15 px-1.5 py-px text-[11px] text-orange-700 dark:text-orange-300" data-testid="store-modified">
+                      <Badge variant="warning" data-testid="store-modified">
                         {t('store.modifiedBadge')}
-                      </span>
+                      </Badge>
                     )}
                     {p.updateAvailable && (
-                      <span className="rounded bg-primary/10 px-1.5 py-px text-[11px] text-primary" data-testid="store-update-available">
+                      <Badge className="bg-primary/10 text-primary" data-testid="store-update-available">
                         {t('store.updateAvailable', { sha: short(p.updateAvailable) })}
-                      </span>
+                      </Badge>
                     )}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
@@ -269,7 +268,7 @@ function CatalogCard({ plugin: p, onOpen }: { plugin: CatalogPlugin; onOpen(): v
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium">{p.name}</span>
-            {p.installed && <span className="rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground">{t('store.installedBadge')}</span>}
+            {p.installed && <Badge className="text-muted-foreground">{t('store.installedBadge')}</Badge>}
           </span>
           <span className="line-clamp-2 block text-xs text-muted-foreground">{p.description}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -369,10 +368,7 @@ function StorePreviewDialog({ pluginKey, onClose, onDone }: { pluginKey: string;
                   <dd data-testid="store-preview-license">{preview.license ?? t('store.preview.noLicense')}</dd>
                 </dl>
                 {!preview.source.builtin && (
-                  <p className="flex items-start gap-2 rounded-md border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-xs">
-                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                    {t('store.preview.userSourceWarning')}
-                  </p>
+                  <Callout icon={<AlertTriangle />}>{t('store.preview.userSourceWarning')}</Callout>
                 )}
                 <p className="text-xs text-muted-foreground">{t('store.preview.rules')}</p>
 
@@ -390,7 +386,7 @@ function StorePreviewDialog({ pluginKey, onClose, onDone }: { pluginKey: string;
                         ))}
                         {preview.update.mcpRemoved.map((name) => (
                           <li key={name} className="flex items-center gap-1.5 pl-5 text-xs" data-testid="store-mcp-removed">
-                            <span className="rounded bg-red-500/15 px-1">{t('store.mcp.removed')}</span>
+                            <span className="rounded bg-destructive/15 px-1">{t('store.mcp.removed')}</span>
                             <Server className="size-3.5" />
                             <code>{name}</code>
                           </li>
@@ -517,7 +513,7 @@ function McpSection({ list, ticked, onTick, onClose }: { list: PreviewMcpServer[
                     </span>
                     <span className="text-xs text-muted-foreground">{m.name}</span>
                     {m.change && m.change !== 'unchanged' && (
-                      <span className="rounded bg-orange-500/15 px-1 text-xs" data-testid="store-mcp-change" data-change={m.change}>
+                      <span className="rounded bg-warning/15 px-1 text-xs" data-testid="store-mcp-change" data-change={m.change}>
                         {t(`store.mcp.change.${m.change}`)}
                       </span>
                     )}
@@ -532,7 +528,7 @@ function McpSection({ list, ticked, onTick, onClose }: { list: PreviewMcpServer[
                     </span>
                   )}
                   {m.auth === 'maybe' && (
-                    <span className="block text-xs text-orange-700 dark:text-orange-300" data-testid="store-mcp-maybe-auth">
+                    <span className="block text-xs text-warning" data-testid="store-mcp-maybe-auth">
                       {t('store.mcp.maybeAuth')}
                     </span>
                   )}
@@ -555,9 +551,9 @@ function McpSection({ list, ticked, onTick, onClose }: { list: PreviewMcpServer[
 function Warnings({ list }: { list: PreviewWarning[] }) {
   const { t } = useTranslation('plugins')
   return (
-    <section className="rounded-md border border-orange-500/40 bg-orange-500/5 p-3" data-testid="store-preview-warnings">
+    <section className="rounded-md border border-warning/40 bg-warning/5 p-3" data-testid="store-preview-warnings">
       <p className="flex items-center gap-2 font-medium">
-        <AlertTriangle className="size-4 text-orange-600 dark:text-orange-400" />
+        <AlertTriangle className="size-4 text-warning" />
         {t('store.preview.warningsTitle', { count: list.length })}
       </p>
       <p className="pt-1 text-xs text-muted-foreground">{t('store.preview.warningsHint')}</p>
@@ -585,7 +581,7 @@ function ChangeRow({ change }: { change: { path: string; change: 'added' | 'modi
     <li data-testid="store-change" data-change={change.change}>
       <button type="button" className="flex items-center gap-1.5 text-xs" onClick={() => setOpen(!open)} disabled={!change.patch}>
         {change.patch ? open ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" /> : <span className="w-3.5" />}
-        <span className={cn('rounded px-1', change.change === 'added' ? 'bg-green-500/15' : change.change === 'removed' ? 'bg-red-500/15' : 'bg-muted')}>
+        <span className={cn('rounded px-1', change.change === 'added' ? 'bg-success/15' : change.change === 'removed' ? 'bg-destructive/15' : 'bg-muted')}>
           {t(`store.change.${change.change}`)}
         </span>
         <code>{change.path}</code>
@@ -635,7 +631,7 @@ function SkillCard({ skill: s }: { skill: PluginPreview['skills'][number] }) {
         </span>
       </button>
       {s.conflict && (
-        <p className="mt-1 text-xs text-orange-700 dark:text-orange-300" data-testid="store-skill-conflict">
+        <p className="mt-1 text-xs text-warning" data-testid="store-skill-conflict">
           {t(`store.conflict.${s.conflict}`)}
         </p>
       )}
@@ -643,7 +639,7 @@ function SkillCard({ skill: s }: { skill: PluginPreview['skills'][number] }) {
         {t('store.preview.files', { files: s.files.map((f) => `${f.path} (${Math.ceil(f.size / 1024)} KB)`).join(', ') })}
       </p>
       {s.skipped.length > 0 && (
-        <div className="mt-1 space-y-0.5 text-xs text-orange-700 dark:text-orange-300" data-testid="store-skill-skipped">
+        <div className="mt-1 space-y-0.5 text-xs text-warning" data-testid="store-skill-skipped">
           {SKIP_ORDER.filter((r) => s.skipped.some((f) => f.reason === r)).map((r) => (
             <p key={r} data-testid="store-skipped-group" data-reason={r} className="break-words">
               {t(`store.skipped.${r}`, {
@@ -746,7 +742,7 @@ function SourcesDialog({ sources, onClose, onChanged }: { sources: PluginSourceI
             <Input id="store-repo" placeholder="owner/repo" value={repo} onChange={(e) => setRepo(e.target.value)} data-testid="store-source-repo" />
             <Input className="w-32" placeholder={t('store.refPlaceholder')} aria-label={t('store.refPlaceholder')} value={ref} onChange={(e) => setRef(e.target.value)} />
           </div>
-          <label className="flex items-start gap-2 rounded-md border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-xs">
+          <label className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
             <input type="checkbox" className="mt-0.5" checked={ack} onChange={(e) => setAck(e.target.checked)} data-testid="store-source-ack" />
             <span>{t('store.addSourceWarning')}</span>
           </label>

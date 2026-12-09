@@ -18,6 +18,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { SkillPreview } from '@shared/skills'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@renderer/components/ui/menu'
 import { api } from '@renderer/lib/api'
@@ -62,14 +63,14 @@ export function PluginBadges({ item }: { item: PluginItem }) {
   return (
     <>
       {item.toggleable && !item.enabled && (
-        <span className="rounded bg-muted px-1.5 py-px text-[11px] text-muted-foreground" data-testid="plugin-off">
+        <Badge className="text-muted-foreground" data-testid="plugin-off">
           {t('state.off')}
-        </span>
+        </Badge>
       )}
       {item.attention && (
-        <span className="rounded bg-orange-500/15 px-1.5 py-px text-[11px] text-orange-700 dark:text-orange-300" data-testid="plugin-attention">
+        <Badge variant="warning" data-testid="plugin-attention">
           {t('state.attention')}
-        </span>
+        </Badge>
       )}
     </>
   )
