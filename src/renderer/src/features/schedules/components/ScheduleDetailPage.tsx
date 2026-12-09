@@ -20,7 +20,7 @@ import { SchedulesShell, StatusBanner } from './SchedulesPage'
 
 const STATUS_TONE: Partial<Record<ScheduleRun['status'], string>> = {
   error: 'text-destructive',
-  timeout: 'text-orange-700 dark:text-orange-300',
+  timeout: 'text-warning',
   missed: 'text-muted-foreground',
   skipped: 'text-muted-foreground'
 }
