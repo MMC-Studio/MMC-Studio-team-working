@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  TEAM_DATA_ERRORS,
   TEAM_DATA_KINDS,
+  TEAM_DATA_MAX_PENDING,
   memberStatsSchema,
   metricRatioSchema,
   teamDataArgsSchemas,
   teamDataOutputSchemas,
   teamDataQuerySchema,
+  teamDataResponseSchema,
   teamDataResultSchema,
   type MemberStats
 } from '../teamData'
@@ -141,5 +144,27 @@ describe('schema đầu ra', () => {
     expect(result.safeParse({ ok: true, data }).success).toBe(true)
     const withEmail = { ...data, members: [{ ...data.members[0], email: 'a@b.c' }] }
     expect(result.safeParse({ ok: true, data: withEmail }).success).toBe(false)
+  })
+})
+
+describe('mã lỗi và gói trả về của cầu (B0.1b)', () => {
+  it('có not_ready (đang khởi động) và busy (quá nhiều yêu cầu chờ), tách khỏi not_signed_in', () => {
+    for (const code of ['not_ready', 'not_signed_in', 'busy', 'account_changed', 'timeout']) {
+      expect(TEAM_DATA_ERRORS).toContain(code)
+    }
+    expect(new Set(TEAM_DATA_ERRORS).size).toBe(TEAM_DATA_ERRORS.length)
+    expect(TEAM_DATA_MAX_PENDING).toBe(4)
+    const schema = teamDataResultSchema('getTeamSummary')
+    expect(schema.safeParse({ ok: false, error: 'not_ready' }).success).toBe(true)
+    expect(schema.safeParse({ ok: false, error: 'busy' }).success).toBe(true)
+  })
+
+  it('teamDataResponseSchema: id uuid, uid bắt buộc, không trường thừa', () => {
+    const ok = { id: UUID, uid: UUID, result: { ok: false, error: 'timeout' } }
+    expect(teamDataResponseSchema.safeParse(ok).success).toBe(true)
+    expect(teamDataResponseSchema.safeParse({ ...ok, id: 'abc' }).success).toBe(false)
+    expect(teamDataResponseSchema.safeParse({ id: UUID, result: null }).success).toBe(false)
+    expect(teamDataResponseSchema.safeParse({ ...ok, uid: '' }).success).toBe(false)
+    expect(teamDataResponseSchema.safeParse({ ...ok, token: 'x' }).success).toBe(false)
   })
 })

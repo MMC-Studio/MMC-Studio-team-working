@@ -44,6 +44,7 @@ import { UpdateController } from '../update/controller'
 import type { Chat, ChatDeps } from './chat'
 import { devOverride, resourcePath, type BootEnv, type LateRefs } from './context'
 import type { Schedules } from './schedules'
+import { createTeamData } from './team'
 
 export interface IpcDeps extends ChatDeps {
   chat: Chat
@@ -121,12 +122,14 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     getWindow,
     handle
   })
+  const teamData = createTeamData(env, accountScope)
   const oauth = new OAuthLoopback()
   app.on('before-quit', () => oauth.cancel())
   registerTeamIpc({
     handle,
     oauth,
     accounts: new SavedAccountStore(join(userData, 'secrets'), safeStorage),
+    teamData,
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
     getWindow,
     getProvider,
@@ -165,9 +168,14 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     workspaceDir
   })
   handle(IPC.accountSet, idSchema.nullable(), (uid) => {
-    // Phiên chat đang chạy thuộc tài khoản cũ → dừng trước khi đổi phạm vi dữ liệu.
-    if ((uid ?? LOCAL_OWNER) !== accountScope.current) chat.abortAll()
+    // Phiên chat / yêu cầu dữ liệu team đang chạy thuộc tài khoản cũ → dừng trước khi đổi phạm vi dữ liệu.
+    if ((uid ?? LOCAL_OWNER) !== accountScope.current) {
+      chat.abortAll()
+      teamData.rejectAll('account_changed')
+    }
     const result = accountScope.set(uid)
+    // Từ đây `local` nghĩa là chưa đăng nhập / đã đăng xuất (not_signed_in), không còn là "chưa biết" (not_ready).
+    teamData.markReady()
     if (result.claimed) log.info('Đã giao trí nhớ tạo trước khi đăng nhập cho tài khoản đầu tiên')
     memory.emitCount()
     // Lịch hẹn chỉ chạy cho tài khoản đang đăng nhập — và chỉ sau khi biết tài khoản là ai.
@@ -426,5 +434,5 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     log
   })
 
-  return { updates, agentHub }
+  return { updates, agentHub, teamData }
 }
