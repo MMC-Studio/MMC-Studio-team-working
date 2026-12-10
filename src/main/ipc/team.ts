@@ -12,17 +12,20 @@ import {
   type PlanResult,
   type TextResult
 } from '@shared/schemas'
+import { teamDataResponseSchema } from '@shared/teamData'
 import { completeText, type AIProvider } from '../ai/AIProvider'
 import { buildCoachPrompt, buildSummaryPrompt, cleanText } from '../feedback/prompts'
 import { buildPlanPrompt, parsePlan } from '../planner/taskPlan'
 import { isAllowedAuthorizeUrl, type OAuthLoopback } from '../services/oauthLoopback'
 import type { SavedAccountStore } from '../services/savedAccounts'
+import type { TeamDataBridge } from '../team/bridge'
 import type { HandleFn } from './register'
 
 export type TeamIpcDeps = {
   handle: HandleFn
   oauth: OAuthLoopback
   accounts: SavedAccountStore
+  teamData: Pick<TeamDataBridge, 'respond'>
   supabaseUrl: string | undefined
   getWindow(): BrowserWindow | null
   getProvider(): AIProvider
@@ -61,6 +64,9 @@ export function registerTeamIpc(deps: TeamIpcDeps): void {
   handle(IPC.accountsSession, idSchema, (id) => accounts.session(id))
   handle(IPC.accountsDropSession, idSchema, (id) => accounts.dropSession(id))
   handle(IPC.accountsForget, idSchema, (id) => accounts.forget(id))
+
+  // Cầu dữ liệu team (B0.1): renderer trả kết quả; bridge kiểm id, uid và schema theo kind.
+  handle(IPC.teamDataRespond, teamDataResponseSchema, (payload) => deps.teamData.respond(payload))
 
   handle(IPC.notifyShow, desktopNotificationSchema, ({ title, body, route }) => {
     const win = deps.getWindow()

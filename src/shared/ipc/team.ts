@@ -21,5 +21,8 @@ export const TEAM_IPC = {
   plannerDay: 'planner:day',
   plannerReport: 'planner:report',
   memorySuggest: 'memory:suggest',
-  ideasFormat: 'ideas:format'
+  ideasFormat: 'ideas:format',
+  /** Cầu dữ liệu team (B0.1): main hỏi renderer, renderer trả lời bằng phiên Supabase của mình. */
+  teamDataRequest: 'teamData:request',
+  teamDataRespond: 'teamData:respond'
 } as const

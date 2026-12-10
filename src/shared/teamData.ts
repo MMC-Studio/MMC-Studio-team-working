@@ -11,8 +11,14 @@ import { TASK_PRIORITIES, TASK_STATUSES, TEAM_ROLES } from './schemas'
 export const TEAM_DATA_KINDS = ['getTeamSummary', 'listTasks', 'getOverdue', 'getMemberStats'] as const
 export type TeamDataKind = (typeof TEAM_DATA_KINDS)[number]
 
-/** Mã lỗi để tra i18n. Lỗi Supabase đi qua `dbErrorCode` (ra `not_allowed` / `network_error`). */
+/**
+ * Mã lỗi để tra i18n. Lỗi Supabase đi qua `dbErrorCode` (ra `not_allowed` / `network_error`).
+ * - `not_ready`: app đang khởi động, main chưa nhận lần `account:set` đầu tiên nên chưa biết tài khoản.
+ * - `not_signed_in`: renderer đã báo — chưa đăng nhập hoặc đã đăng xuất.
+ * - `busy`: đã có `TEAM_DATA_MAX_PENDING` yêu cầu đang chờ.
+ */
 export const TEAM_DATA_ERRORS = [
+  'not_ready',
   'not_signed_in',
   'no_team',
   'renderer_unavailable',
@@ -20,9 +26,15 @@ export const TEAM_DATA_ERRORS = [
   'account_changed',
   'not_allowed',
   'network_error',
-  'invalid_response'
+  'invalid_response',
+  'busy'
 ] as const
 export type TeamDataError = (typeof TEAM_DATA_ERRORS)[number]
+
+/** Tối đa bấy nhiêu yêu cầu đang chờ renderer cùng lúc; quá thì trả `busy`, không xếp hàng. */
+export const TEAM_DATA_MAX_PENDING = 4
+/** Mỗi yêu cầu chờ renderer tối đa bấy nhiêu ms; quá thì trả `timeout`. */
+export const TEAM_DATA_TIMEOUT_MS = 10_000
 
 export const TEAM_DATA_LIMIT_MAX = 100
 export const TEAM_DATA_LIMIT_DEFAULT = 50
@@ -169,3 +181,15 @@ export function teamDataResultSchema<K extends TeamDataKind>(kind: K): z.ZodType
     z.object({ ok: z.literal(false), error: z.enum(TEAM_DATA_ERRORS) }).strict()
   ]) as unknown as z.ZodType<TeamDataResult<K>>
 }
+
+// ---------------- IPC main ↔ renderer ----------------
+
+/** Main → renderer (`teamData:request`): `uid` là người main đang phục vụ (`AccountScope.current`). */
+export type TeamDataRequestMessage = TeamDataQuery & { id: string; uid: string }
+
+/**
+ * Renderer → main (`teamData:respond`). `result` kiểm sau bằng `teamDataResultSchema(kind)` trong
+ * `TeamDataBridge`, vì chỉ main biết `kind` của `id` đó.
+ */
+export const teamDataResponseSchema = z.object({ id: z.uuid(), uid: z.string().min(1), result: z.unknown() }).strict()
+export type TeamDataResponse = z.infer<typeof teamDataResponseSchema>
