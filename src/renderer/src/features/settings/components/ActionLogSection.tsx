@@ -1,5 +1,5 @@
 import { Box, FilePen, Mail, Plug, Shapes, SquareTerminal, type LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { ACTION_LOG_KINDS, ACTION_LOG_PAGE, type ActionLogDecision, type ActionLogItem, type ActionLogKind } from '@shared/actionLog'
@@ -29,16 +29,16 @@ const KIND_ICON: Record<ActionLogKind, LucideIcon> = { command: SquareTerminal, 
  * Tím / xanh dương mượn màu trạng thái task (`--status-review` / `--status-progress`) vì theme chưa có màu riêng
  * cho "tự động" / "hoàn tác" — chỉ lấy màu, không mang nghĩa trạng thái task.
  */
-const DECISION_TONE: Record<ActionLogDecision, string> = {
-  approved: 'bg-success/10 text-success',
-  always: 'bg-success/10 text-success',
-  auto: 'border border-dashed border-status-review/50 bg-status-review/10 text-status-review',
-  rejected: 'bg-muted text-muted-foreground',
-  timeout: 'bg-muted text-muted-foreground',
-  stopped: 'bg-muted text-muted-foreground',
-  blocked: 'bg-warning/10 text-warning',
+const DECISION_BADGE: Record<ActionLogDecision, Pick<ComponentProps<typeof Badge>, 'variant' | 'className'>> = {
+  approved: { variant: 'success' },
+  always: { variant: 'success' },
+  auto: { className: 'border border-dashed border-status-review/50 bg-status-review/10 text-status-review' },
+  rejected: { variant: 'muted' },
+  timeout: { variant: 'muted' },
+  stopped: { variant: 'muted' },
+  blocked: { variant: 'warning' },
   // Người dùng bấm Hoàn tác (PR C) — xanh dương, khác Đồng ý / Tự duyệt.
-  undone: 'bg-status-progress/10 text-status-progress'
+  undone: { className: 'bg-status-progress/10 text-status-progress' }
 }
 
 /**
@@ -169,7 +169,7 @@ function ActionLogRow({ item, at, open }: { item: ActionLogItem; at: string; ope
           <span className="truncate font-mono text-xs" title={item.target} data-testid="action-log-target">
             {item.target}
           </span>
-          <Badge className={DECISION_TONE[item.decision]} data-testid="action-log-decision" data-decision={item.decision}>
+          <Badge {...DECISION_BADGE[item.decision]} data-testid="action-log-decision" data-decision={item.decision}>
             {item.kind === 'file_edit' && item.decision === 'always'
               ? t('actionLog.decisions.alwaysFileEdit')
               : t(`actionLog.decisions.${item.decision}`)}

@@ -98,6 +98,17 @@ describe('Badge, StatusDot, Card', () => {
     }
   })
 
+  it('Badge accent / muted: đúng lớp token (accent = màu nhấn nhạt, muted = nền surface-2 + chữ mờ)', () => {
+    const cls = (variant: 'accent' | 'muted') => renderToStaticMarkup(h(Badge, { variant }, 'x')).match(/class="([^"]*)"/)?.[1].split(' ') ?? []
+    expect(cls('accent')).toEqual(expect.arrayContaining(['bg-primary/10', 'text-primary']))
+    expect(cls('muted')).toEqual(expect.arrayContaining(['bg-surface-2', 'text-muted-foreground']))
+    // Kiểm thử ngược: không lẫn lớp của nhãn mặc định / màu khác (gõ sai tên lớp → test đỏ).
+    expect(cls('muted')).not.toContain('text-foreground')
+    expect(cls('muted')).not.toContain('bg-muted')
+    expect(cls('accent')).not.toContain('bg-primary')
+    expect(cls('accent')).not.toContain('bg-surface-2')
+  })
+
   it('Callout: mặc định cảnh báo, icon + nội dung, className ghi đè cỡ chữ', () => {
     const html = renderToStaticMarkup(h(Callout, { icon: h('svg'), className: 'text-sm', children: 'Chưa kiểm' }))
     expect(html).toContain('border-warning/40')
@@ -114,6 +125,8 @@ describe('Badge, StatusDot, Card', () => {
       expect(css).toContain(`--color-${tone}: var(--${tone});`)
       expect(css.match(new RegExp(`\\n\\s*--${tone}:`, 'g'))?.length).toBe(2) // sáng + tối
     }
+    // accent / muted: --primary (đổi theo màu nhấn), --surface-2 và --muted-foreground (sáng + tối).
+    for (const token of ['primary', 'surface-2', 'muted-foreground']) expect(css).toContain(`--color-${token}: var(--${token});`)
   })
 
   it('StatusDot: chấm màu biến theme của trạng thái + chữ', () => {

@@ -18,7 +18,11 @@ const badgeVariants = cva(
         /** Đã ổn / đang bật: nền + chữ `--success`. */
         success: 'bg-success/15 text-success',
         /** Lỗi / bị chặn: nền + chữ `--destructive`. */
-        destructive: 'bg-destructive/15 text-destructive'
+        destructive: 'bg-destructive/15 text-destructive',
+        /** Nổi nhẹ theo màu nhấn (nguồn đã duyệt, có bản mới…): nền + chữ `--primary`. */
+        accent: 'bg-primary/10 text-primary',
+        /** Phụ / đã tắt / không áp dụng (đã cài, đang tắt, từ chối…): nền `--surface-2`, chữ mờ. */
+        muted: 'bg-surface-2 text-muted-foreground'
       }
     },
     defaultVariants: { variant: 'default' }

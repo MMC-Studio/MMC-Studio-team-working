@@ -38,12 +38,12 @@ export function SourceBadge({ builtin, removed }: { builtin: boolean; removed?: 
   const { t } = useTranslation('plugins')
   if (removed)
     return (
-      <Badge className="text-muted-foreground" data-testid="store-source-removed">
+      <Badge variant="muted" data-testid="store-source-removed">
         {t('store.sourceRemoved')}
       </Badge>
     )
   return builtin ? (
-    <Badge className="bg-primary/10 text-primary" data-testid="store-source-builtin">
+    <Badge variant="accent" data-testid="store-source-builtin">
       <ShieldCheck />
       {t('store.sourceBuiltin')}
     </Badge>
@@ -156,7 +156,7 @@ export function DiscoverView({ query }: { query: string }) {
                       </Badge>
                     )}
                     {p.updateAvailable && (
-                      <Badge className="bg-primary/10 text-primary" data-testid="store-update-available">
+                      <Badge variant="accent" data-testid="store-update-available">
                         {t('store.updateAvailable', { sha: short(p.updateAvailable) })}
                       </Badge>
                     )}
@@ -268,7 +268,7 @@ function CatalogCard({ plugin: p, onOpen }: { plugin: CatalogPlugin; onOpen(): v
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium">{p.name}</span>
-            {p.installed && <Badge className="text-muted-foreground">{t('store.installedBadge')}</Badge>}
+            {p.installed && <Badge variant="muted">{t('store.installedBadge')}</Badge>}
           </span>
           <span className="line-clamp-2 block text-xs text-muted-foreground">{p.description}</span>
           <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">

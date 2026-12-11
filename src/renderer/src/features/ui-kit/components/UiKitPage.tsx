@@ -216,6 +216,8 @@ export function UiKitPage() {
                 <Badge variant="warning">{t('demo.badgeWarning')}</Badge>
                 <Badge variant="success">{t('demo.badgeSuccess')}</Badge>
                 <Badge variant="destructive">{t('demo.badgeError')}</Badge>
+                <Badge variant="accent">{t('demo.badgeAccent')}</Badge>
+                <Badge variant="muted">{t('demo.badgeMuted')}</Badge>
                 {TASK_STATUSES.map((s) => (
                   <Badge key={s}>
                     <StatusDot status={s}>{t(`demo.status.${s}`)}</StatusDot>
