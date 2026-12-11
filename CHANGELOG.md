@@ -6,6 +6,7 @@
 
 ### Sửa lỗi
 - Thẻ trợ lý xin quyền thư mục nói rõ vì sao bạn vẫn phải tự bấm "Chọn thư mục…" dù đã gõ đường dẫn trong tin nhắn (trợ lý không bao giờ tự mở thư mục), và hộp thoại mở sẵn ở thư mục gợi ý nếu thư mục đó có trên máy.
+- Giọng nói: bấm dừng micro khi micro chưa kịp bắt đầu thu (máy chậm có thể mất cả giây) giờ báo "Bản ghi quá ngắn" thay vì im lặng như không có gì xảy ra.
 
 ## [0.6.0] - 2026-11-24
 
