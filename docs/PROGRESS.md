@@ -3,7 +3,7 @@
 ## Trạng thái nhanh (2026-12-07)
 - `main` ở `6a7278f` (merge #65), không có PR đang mở.
 - **Quyết định 2026-11-30:** tới hết tuần 6 của lộ trình học, mảng agent chỉ sửa lỗi + kiểm chứng, không code tính năng mới. Test tay T1–T6 (`docs/test-tay-claude-that.md`) **xong 2026-12-05**: T2–T6 ổn; T1 ổn về code, có 2 góp ý UX + bước 5 của tài liệu viết sai (đã sửa) — xem "Việc tiếp theo".
-- **Dev B:** quay lại 2026-12-07, bắt đầu dev từ đầu; làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (quyết 2026-12-07).
+- **Dev B:** **B0.1 xong 2026-12-11** (#70 a, #80 b, #84 c): trợ lý đọc được dữ liệu team qua cầu main → renderer → Supabase (chỉ đọc, RLS). Còn 2 việc nhỏ (mục Dev B).
 - **Dev C:** C0.1 xong (#61, #68, #69). **C0.2 xong 2026-12-09** (#74 kit, #75 Plugin, #76 Lịch hẹn, #77 Kết nối, #78 Cài đặt): các trang của C hết màu Tailwind viết cứng. **C0.3** (2 biến thể `Badge` accent / muted, bỏ màu viết đè) đang chờ review; tiếp theo review B0.1c.
 
 ## Đã xong (đã merge vào main)
@@ -83,7 +83,10 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 
 ### Đang làm — Dev B (@matchasoda2201)
 - **Quay lại 2026-12-07, bắt đầu dev từ đầu.** Chủ dự án quyết (2026-12-07): B làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (không qua bước làm quen riêng). Tách B0.1 thành 3 PR (chủ dự án duyệt 2026-12-07, đã ghi vào `docs/tasks/b0.1-team-data-bridge.md`): **B0.1a** bước 1 (`teamData.ts`, `teamMetrics.ts` + test, không IPC / Supabase) → **B0.1b** cầu phía main → **B0.1c** responder renderer + nút thử bản dev. Phần b / c có 9 quy tắc an toàn (chỉ đọc, RLS, không key ở main) — review kỹ, repo public.
-- **B0.1c `feat/b0.1c-responder`** — **đang làm** (kế hoạch duyệt 2026-12-11). Preload `teamData.*`, responder phía renderer, nút thử bản dev, chữ i18n cho mã lỗi.
+- **Việc còn lại của B0.1:**
+  - [ ] Kiểm "ẩn xuống khay rồi bấm thử cầu" ở **bản cài** (`win-unpacked` / installer): bản dev bấm X tắt hẳn app nên test tay #84 bỏ qua bước này. Bản cài không có nút thử → cần cách gọi cầu khác (vd tool A1.1 khi có).
+  - [ ] Sửa câu bước 6 phần Test tay của `docs/tasks/b0.1-team-data-bridge.md` ("Bấm X cho app ẩn xuống khay…") cho khớp: bản dev bấm X là tắt hẳn. Làm sau khi #82 merge (#82 đã merge 2026-12-11 → làm được).
+- **B0.1c `feat/b0.1c-responder`** — **đã merge** (#84, 2026-12-11, Dev A approve). Preload `teamData.*`, responder phía renderer, nút thử bản dev, chữ i18n cho mã lỗi. CI xanh; test tay đạt trừ 2 bước bỏ qua (ẩn xuống khay ở bản dev; không có tài khoản thứ hai — ghi trong #84).
   - Preload `teamData.onRequest` / `respond` / `devRequest` (`src/preload/api/team.ts`, kiểu trong `src/shared/api/team.ts`).
   - `src/renderer/src/lib/teamDataResponder.ts`: 4 câu `select` cố định, cột liệt kê cụ thể (không `'*'`, email, description); kiểm phiên → `uid` → team đang chọn; lỗi Supabase qua `dbErrorCode` (`not_allowed` / `network_error`, lỗi lạ → `invalid_response`). Đăng ký một lần qua `teamFeature.setup` (không sửa `App.tsx`).
   - Đã quyết (2026-12-11, chủ dự án): **task quá hạn tính theo giờ máy** cho `getOverdue` và `overdueTasks` — "hôm nay" = `localDate(now)` (dùng lại `features/work/logic.ts`, giống trang Tiến độ team và `% đúng hạn` của `teamMetrics.ts`). Test chạy cả `TZ=Asia/Ho_Chi_Minh` và `TZ=UTC` như B0.1a.
