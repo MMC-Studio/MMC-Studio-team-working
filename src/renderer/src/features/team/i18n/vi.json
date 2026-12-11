@@ -113,5 +113,26 @@
     "port_in_use": "Cổng 47823 đang bị ứng dụng khác dùng. Hãy đóng ứng dụng đó rồi thử lại.",
     "timeout": "Hết thời gian chờ đăng nhập. Hãy thử lại.",
     "invalid_authorize_url": "Link đăng nhập không hợp lệ."
+  },
+  "teamData": {
+    "devTest": {
+      "label": "Thử cầu dữ liệu team (bản dev)",
+      "description": "Gọi qua main → phiên đăng nhập → Supabase rồi hiện kết quả. Chỉ có trong bản dev.",
+      "kind": "Loại yêu cầu",
+      "run": "Thử",
+      "running": "Đang hỏi…"
+    },
+    "errors": {
+      "not_ready": "App đang khởi động, thử lại sau giây lát.",
+      "not_signed_in": "Bạn chưa đăng nhập.",
+      "no_team": "Chưa chọn team.",
+      "renderer_unavailable": "Cửa sổ app chưa sẵn sàng.",
+      "timeout": "Quá 10 giây chưa có kết quả.",
+      "account_changed": "Tài khoản vừa đổi, kết quả cũ đã bỏ.",
+      "not_allowed": "Bạn không có quyền xem dữ liệu này.",
+      "network_error": "Không kết nối được máy chủ team.",
+      "invalid_response": "Kết quả không hợp lệ.",
+      "busy": "Đang có quá nhiều yêu cầu, thử lại sau."
+    }
   }
 }
