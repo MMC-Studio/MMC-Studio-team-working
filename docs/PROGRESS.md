@@ -83,7 +83,8 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 
 ### Đang làm — Dev B (@matchasoda2201)
 - **Quay lại 2026-12-07, bắt đầu dev từ đầu.** Chủ dự án quyết (2026-12-07): B làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (không qua bước làm quen riêng). Tách B0.1 thành 3 PR (chủ dự án duyệt 2026-12-07, đã ghi vào `docs/tasks/b0.1-team-data-bridge.md`): **B0.1a** bước 1 (`teamData.ts`, `teamMetrics.ts` + test, không IPC / Supabase) → **B0.1b** cầu phía main → **B0.1c** responder renderer + nút thử bản dev. Phần b / c có 9 quy tắc an toàn (chỉ đọc, RLS, không key ở main) — review kỹ, repo public.
-- **B0.1b `feat/b0.1b-bridge-main`** — **đang làm** (kế hoạch duyệt 2026-12-10; chưa có PR). Cầu phía main, chưa có preload / responder (B0.1c).
+- **B0.1c `feat/b0.1c-responder`** — **đang làm** (kế hoạch duyệt 2026-12-11). Preload `teamData.*`, responder phía renderer, nút thử bản dev, chữ i18n cho mã lỗi.
+- **B0.1b `feat/b0.1b-bridge-main`** — **đã merge** (#80, 2026-12-10). Cầu phía main, chưa có preload / responder (B0.1c).
   - `src/main/team/bridge.ts` (`TeamDataBridge`): gửi `{ id, uid, kind, args }` qua `teamData:request`, chờ tối đa `TEAM_DATA_TIMEOUT_MS` (10 s) → `timeout`, tối đa `TEAM_DATA_MAX_PENDING` (4) → `busy`, không cửa sổ → `renderer_unavailable`, kết quả kiểm bằng `teamDataResultSchema(kind)` → sai thì `invalid_response`. `request` không ném lỗi; log chỉ kind / ms / số dòng / mã lỗi.
   - Đã quyết (2026-12-10): thêm mã `not_ready` (trước lần `account:set` đầu) tách khỏi `not_signed_in` (`local` sau khi renderer đã báo), cả hai không gửi IPC; thêm mã `busy`. Handler `account:set` gọi `rejectAll('account_changed')` trước `accountScope.set(uid)`, cạnh `chat.abortAll()`; main kiểm lại `AccountScope.current` khi nhận kết quả. Không dùng `SavedAccountStore` để kiểm uid. Không thêm `invalid_args`: tool A1.1 dùng `teamDataArgsSchemas` làm input (registry trả lý do sai cho trợ lý); args sai tới bridge = lỗi code → log + `invalid_response`.
   - Nối: `boot/team.ts` (`createTeamData`), gọi trong `boot/ipc.ts` (file nóng — sửa handler `account:set`), `createIpc` trả thêm `teamData`. Handler `teamData:respond` trong `ipc/team.ts`.
@@ -95,7 +96,6 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
   - Ghi chú cho B0.1b: `firstPassReviewRate` cần TOÀN BỘ lịch sử `task_status_events` của task, không lọc theo khoảng.
   - Test: `shared/__tests__/teamMetrics.test.ts` (34), `shared/__tests__/teamData.test.ts` (12). Chạy cả TZ=Asia/Ho_Chi_Minh và TZ=UTC. Kiểm thử ngược: đổi sang `new Date('YYYY-MM-DD')` → đỏ khi TZ=Asia/Ho_Chi_Minh (TZ=UTC không bắt được).
 - Xem lại #61 khi rảnh (đã merge, chủ dự án review thay) — có góp ý thì đưa vào C0.1b, không mở lại #61.
-- **B0.1** cầu dữ liệu team cho trợ lý (`docs/tasks/b0.1-team-data-bridge.md`) — **bắt đầu được (A0.1 đã merge 2026-11-30)**: kênh `teamData:*` thêm vào `src/shared/ipc/team.ts`, kiểu vào `src/shared/api/team.ts`, preload vào `src/preload/api/team.ts`. Bước 1 (`teamData.ts`, `teamMetrics.ts` + test) làm trước được. Chưa có nhánh / PR (kiểm 2026-12-04).
 
 ### Đang làm — Dev C (@duonghoan285205-lgtm)
 - Tài khoản `phanduonghoan-source` (đẩy 3 commit cuối của #61) cũng là của Dev C — chủ dự án xác nhận 2026-12-04.
