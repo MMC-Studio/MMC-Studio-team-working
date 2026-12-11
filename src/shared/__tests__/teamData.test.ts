@@ -138,12 +138,24 @@ describe('schema đầu ra', () => {
       totalTasks: 3,
       doneTasks: 1,
       overdueTasks: 1,
-      openEstimateHours: 4.5
+      openEstimateHours: 4.5,
+      truncated: false
     }
     const result = teamDataResultSchema('getTeamSummary')
     expect(result.safeParse({ ok: true, data }).success).toBe(true)
     const withEmail = { ...data, members: [{ ...data.members[0], email: 'a@b.c' }] }
     expect(result.safeParse({ ok: true, data: withEmail }).success).toBe(false)
+    // Thiếu truncated → sai
+    const { truncated: _t, ...noFlag } = data
+    expect(result.safeParse({ ok: true, data: noFlag }).success).toBe(false)
+  })
+
+  it('getMemberStats: 4 chỉ số + truncated (B0.1c), không trường thừa', () => {
+    const stats = computeMemberStats([], [], UUID, 'week', new Date())
+    const result = teamDataResultSchema('getMemberStats')
+    expect(result.safeParse({ ok: true, data: { ...stats, truncated: true } }).success).toBe(true)
+    expect(result.safeParse({ ok: true, data: stats }).success).toBe(false)
+    expect(result.safeParse({ ok: true, data: { ...stats, truncated: false, extra: 1 } }).success).toBe(false)
   })
 })
 

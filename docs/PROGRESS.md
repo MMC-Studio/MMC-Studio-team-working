@@ -83,11 +83,19 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
 
 ### Đang làm — Dev B (@matchasoda2201)
 - **Quay lại 2026-12-07, bắt đầu dev từ đầu.** Chủ dự án quyết (2026-12-07): B làm B0.1 ngay, chủ dự án hướng dẫn trực tiếp (không qua bước làm quen riêng). Tách B0.1 thành 3 PR (chủ dự án duyệt 2026-12-07, đã ghi vào `docs/tasks/b0.1-team-data-bridge.md`): **B0.1a** bước 1 (`teamData.ts`, `teamMetrics.ts` + test, không IPC / Supabase) → **B0.1b** cầu phía main → **B0.1c** responder renderer + nút thử bản dev. Phần b / c có 9 quy tắc an toàn (chỉ đọc, RLS, không key ở main) — review kỹ, repo public.
-- **B0.1b `feat/b0.1b-bridge-main`** — **đang làm** (kế hoạch duyệt 2026-12-10; chưa có PR). Cầu phía main, chưa có preload / responder (B0.1c).
+- **B0.1c `feat/b0.1c-responder`** — **đang làm** (kế hoạch duyệt 2026-12-11). Preload `teamData.*`, responder phía renderer, nút thử bản dev, chữ i18n cho mã lỗi.
+  - Preload `teamData.onRequest` / `respond` / `devRequest` (`src/preload/api/team.ts`, kiểu trong `src/shared/api/team.ts`).
+  - `src/renderer/src/lib/teamDataResponder.ts`: 4 câu `select` cố định, cột liệt kê cụ thể (không `'*'`, email, description); kiểm phiên → `uid` → team đang chọn; lỗi Supabase qua `dbErrorCode` (`not_allowed` / `network_error`, lỗi lạ → `invalid_response`). Đăng ký một lần qua `teamFeature.setup` (không sửa `App.tsx`).
+  - Đã quyết (2026-12-11, chủ dự án): **task quá hạn tính theo giờ máy** cho `getOverdue` và `overdueTasks` — "hôm nay" = `localDate(now)` (dùng lại `features/work/logic.ts`, giống trang Tiến độ team và `% đúng hạn` của `teamMetrics.ts`). Test chạy cả `TZ=Asia/Ho_Chi_Minh` và `TZ=UTC` như B0.1a.
+  - Việc sau (chủ dự án, 2026-12-11): nếu team có người ở múi giờ khác thì đổi **cả app** sang giờ Việt Nam một lần, làm PR riêng — không đổi lẻ từng chỗ.
+  - Đã quyết (2026-12-11): giới hạn 100 dòng áp cho dữ liệu TRẢ VỀ. Số tổng đếm bằng `count` + `head: true` (không đọc dòng); phần phải đọc để cộng / tính chỉ số có trần `TEAM_DATA_SCAN_TASKS_MAX` (2.000) / `TEAM_DATA_SCAN_EVENTS_MAX` (10.000), chạm trần → `truncated: true` (thêm vào kết quả `getTeamSummary`, `getMemberStats`).
+  - Đã quyết (2026-12-11): kênh `teamData:devRequest` chỉ đăng ký khi `!app.isPackaged` (test `main/ipc/__tests__/team.test.ts` kiểm bản cài không có handler). Nút "Thử cầu dữ liệu team" ở tab Hỗ trợ của Cài đặt, chỉ render khi `import.meta.env.DEV` (đã kiểm `out/renderer` không còn code nút).
+  - File nóng: `features/settings/components/SettingsTabs.tsx` (C, +3 dòng); `src/main/boot/ipc.ts` (A, +1 dòng `devTools`).
+- **B0.1b `feat/b0.1b-bridge-main`** — **đã merge** (#80, 2026-12-10). Cầu phía main, chưa có preload / responder (B0.1c).
   - `src/main/team/bridge.ts` (`TeamDataBridge`): gửi `{ id, uid, kind, args }` qua `teamData:request`, chờ tối đa `TEAM_DATA_TIMEOUT_MS` (10 s) → `timeout`, tối đa `TEAM_DATA_MAX_PENDING` (4) → `busy`, không cửa sổ → `renderer_unavailable`, kết quả kiểm bằng `teamDataResultSchema(kind)` → sai thì `invalid_response`. `request` không ném lỗi; log chỉ kind / ms / số dòng / mã lỗi.
   - Đã quyết (2026-12-10): thêm mã `not_ready` (trước lần `account:set` đầu) tách khỏi `not_signed_in` (`local` sau khi renderer đã báo), cả hai không gửi IPC; thêm mã `busy`. Handler `account:set` gọi `rejectAll('account_changed')` trước `accountScope.set(uid)`, cạnh `chat.abortAll()`; main kiểm lại `AccountScope.current` khi nhận kết quả. Không dùng `SavedAccountStore` để kiểm uid. Không thêm `invalid_args`: tool A1.1 dùng `teamDataArgsSchemas` làm input (registry trả lý do sai cho trợ lý); args sai tới bridge = lỗi code → log + `invalid_response`.
   - Nối: `boot/team.ts` (`createTeamData`), gọi trong `boot/ipc.ts` (file nóng — sửa handler `account:set`), `createIpc` trả thêm `teamData`. Handler `teamData:respond` trong `ipc/team.ts`.
-  - Để B0.1c: chữ hiển thị (i18n) cho `not_ready`, `busy`.
+  - ~~Để B0.1c: chữ hiển thị (i18n) cho `not_ready`, `busy`.~~ Xong ở B0.1c.
 - **B0.1a `feat/b0.1a-team-metrics`** — **đã merge** (#70, 2026-12-09). Chỉ hàm thuần + test, không IPC / preload / Supabase / migration / thư viện mới.
   - `src/shared/teamData.ts`: 4 `kind`, zod đầu vào (tham số thừa bị từ chối, `limit` 1–100 mặc định 50, `range` mặc định `week`) và đầu ra (cột cố định, không email / description), 8 mã lỗi, `teamDataResultSchema(kind)`. `getOverdue` có `truncated` như `listTasks`, tổng task mọi nhóm ≤ 100. Kiểu `MemberStats` lấy từ `z.infer`, không khai hai lần. Chưa có `id` / `uid` của yêu cầu — để B0.1b.
   - `src/shared/teamMetrics.ts`: `rangeBounds`, `completedCount`, `onTimeRate`, `firstPassReviewRate`, `openHours`, `computeMemberStats`. Tỉ lệ trả `{ rate, numerator, denominator }`, mẫu số 0 → `rate: null`.
@@ -95,7 +103,6 @@ Mỗi người chỉ sửa mục của mình. Kế hoạch tổng + quy ước: 
   - Ghi chú cho B0.1b: `firstPassReviewRate` cần TOÀN BỘ lịch sử `task_status_events` của task, không lọc theo khoảng.
   - Test: `shared/__tests__/teamMetrics.test.ts` (34), `shared/__tests__/teamData.test.ts` (12). Chạy cả TZ=Asia/Ho_Chi_Minh và TZ=UTC. Kiểm thử ngược: đổi sang `new Date('YYYY-MM-DD')` → đỏ khi TZ=Asia/Ho_Chi_Minh (TZ=UTC không bắt được).
 - Xem lại #61 khi rảnh (đã merge, chủ dự án review thay) — có góp ý thì đưa vào C0.1b, không mở lại #61.
-- **B0.1** cầu dữ liệu team cho trợ lý (`docs/tasks/b0.1-team-data-bridge.md`) — **bắt đầu được (A0.1 đã merge 2026-11-30)**: kênh `teamData:*` thêm vào `src/shared/ipc/team.ts`, kiểu vào `src/shared/api/team.ts`, preload vào `src/preload/api/team.ts`. Bước 1 (`teamData.ts`, `teamMetrics.ts` + test) làm trước được. Chưa có nhánh / PR (kiểm 2026-12-04).
 
 ### Đang làm — Dev C (@duonghoan285205-lgtm)
 - Tài khoản `phanduonghoan-source` (đẩy 3 commit cuối của #61) cũng là của Dev C — chủ dự án xác nhận 2026-12-04.

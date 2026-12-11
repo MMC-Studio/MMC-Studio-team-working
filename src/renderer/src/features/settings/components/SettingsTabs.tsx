@@ -29,6 +29,7 @@ import { AppRunRow, CommandsRow } from './CommandsRow'
 import { ActionLogSection } from './ActionLogSection'
 import { PrivacyGrants } from './PrivacyGrants'
 import { UpdateRows } from './UpdateSection'
+import { TeamDataDevTest } from '@renderer/features/team/components/TeamDataDevTest'
 
 /** Nút "Mở" / "Quản lý" dẫn sang trang riêng của tính năng (cửa sổ Cài đặt tự đóng khi đổi trang). */
 function OpenLink({ to, testId, label }: { to: string; testId?: string; label?: string }) {
@@ -333,6 +334,8 @@ function SupportTab() {
   return (
     <SettingsSection>
       <SettingRow id="reportBug" control={<OpenLink to="/ideas?kind=bug" testId="report-bug" label={t('support.reportBug')} />} />
+      {/* B0.1c: chỉ bản dev — bản cài bỏ hẳn (import.meta.env.DEV = false), main cũng không có kênh. */}
+      {import.meta.env.DEV && <TeamDataDevTest />}
     </SettingsSection>
   )
 }

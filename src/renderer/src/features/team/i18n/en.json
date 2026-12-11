@@ -113,5 +113,26 @@
     "port_in_use": "Port 47823 is used by another app. Close it and try again.",
     "timeout": "Sign-in timed out. Please try again.",
     "invalid_authorize_url": "Invalid sign-in link."
+  },
+  "teamData": {
+    "devTest": {
+      "label": "Test team data bridge (dev build)",
+      "description": "Calls through main → your session → Supabase and shows the result. Dev build only.",
+      "kind": "Request kind",
+      "run": "Run",
+      "running": "Asking…"
+    },
+    "errors": {
+      "not_ready": "The app is still starting, try again in a moment.",
+      "not_signed_in": "You are not signed in.",
+      "no_team": "No team selected.",
+      "renderer_unavailable": "The app window is not ready.",
+      "timeout": "No result within 10 seconds.",
+      "account_changed": "The account just changed; the old result was dropped.",
+      "not_allowed": "You are not allowed to see this data.",
+      "network_error": "Cannot reach the team server.",
+      "invalid_response": "The result was invalid.",
+      "busy": "Too many requests in progress, try again later."
+    }
   }
 }

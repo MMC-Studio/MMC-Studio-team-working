@@ -24,5 +24,7 @@ export const TEAM_IPC = {
   ideasFormat: 'ideas:format',
   /** Cầu dữ liệu team (B0.1): main hỏi renderer, renderer trả lời bằng phiên Supabase của mình. */
   teamDataRequest: 'teamData:request',
-  teamDataRespond: 'teamData:respond'
+  teamDataRespond: 'teamData:respond',
+  /** CHỈ bản chưa đóng gói (dev / e2e): nút thử trong Cài đặt nhờ main gọi cầu. Bản cài không đăng ký handler. */
+  teamDataDevRequest: 'teamData:devRequest'
 } as const

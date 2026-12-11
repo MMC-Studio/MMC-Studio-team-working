@@ -20,6 +20,13 @@ import type {
   PlanResult,
   MemoryCategory
 } from '../schemas'
+import type {
+  TeamDataKind,
+  TeamDataQueryInput,
+  TeamDataRequestMessage,
+  TeamDataResponse,
+  TeamDataResult
+} from '../teamData'
 
 /** Phần `window.api` của Mảng B — Team & Quản lý: chấm công, học tập, ý tưởng, feedback, lập kế hoạch, thông báo. */
 export interface TeamApi {
@@ -71,6 +78,14 @@ export interface TeamApi {
   dayPlanner: {
     plan(request: DayPlanRequest): Promise<AiResult<{ blocks: DayBlock[] }>>
     report(request: ReportRequest): Promise<TextResult>
+  }
+  /** Cầu dữ liệu team (B0.1): main hỏi, renderer trả lời bằng phiên Supabase của mình — chỉ đọc. */
+  teamData: {
+    /** Nghe yêu cầu từ main; trả về hàm hủy. Chỉ `teamDataResponder` đăng ký. */
+    onRequest(listener: (message: TeamDataRequestMessage) => void): () => void
+    respond(response: TeamDataResponse): Promise<void>
+    /** CHỈ bản dev: nhờ main gọi cầu (đi hết main → renderer → Supabase → main). Bản cài: kênh không có handler. */
+    devRequest(query: TeamDataQueryInput): Promise<TeamDataResult<TeamDataKind>>
   }
 }
 
