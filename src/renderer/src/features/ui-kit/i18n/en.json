@@ -83,6 +83,8 @@
     "badgeWarning": "Unreviewed",
     "badgeSuccess": "On",
     "badgeError": "Error",
+    "badgeAccent": "Update available",
+    "badgeMuted": "Installed",
     "calloutWarning": "This plugin has not been reviewed. Only install it if you trust its source.",
     "calloutError": "Could not connect. Check your network and try again.",
     "calloutSuccess": "Connected, data will sync automatically."

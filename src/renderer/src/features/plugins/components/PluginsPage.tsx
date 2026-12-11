@@ -63,7 +63,7 @@ export function PluginBadges({ item }: { item: PluginItem }) {
   return (
     <>
       {item.toggleable && !item.enabled && (
-        <Badge className="text-muted-foreground" data-testid="plugin-off">
+        <Badge variant="muted" data-testid="plugin-off">
           {t('state.off')}
         </Badge>
       )}

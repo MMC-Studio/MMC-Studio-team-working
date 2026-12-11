@@ -92,7 +92,7 @@ function FoldersRow({ data, revoke, revokeExtra }: { data: PrivacyStatus; revoke
                     {f.path}
                   </div>
                 </div>
-                <Badge variant={f.write ? 'warning' : 'default'} className={cn(!f.write && 'bg-muted text-muted-foreground')} data-testid="grant-folder-access">
+                <Badge variant={f.write ? 'warning' : 'muted'} data-testid="grant-folder-access">
                   {f.write ? t('privacy.readWrite') : t('privacy.readOnly')}
                 </Badge>
                 <Button
@@ -115,7 +115,7 @@ function FoldersRow({ data, revoke, revokeExtra }: { data: PrivacyStatus; revoke
                       <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground" title={e.path}>
                         {e.path}
                       </span>
-                      <Badge variant={e.write ? 'warning' : 'default'} className={cn(!e.write && 'bg-muted text-muted-foreground')}>
+                      <Badge variant={e.write ? 'warning' : 'muted'}>
                         {e.write ? t('privacy.readWriteAsk') : t('privacy.readOnly')}
                       </Badge>
                       <Button
