@@ -13,6 +13,7 @@ export function MicButton({ disabled }: { disabled: boolean }) {
   const status = useVoice((s) => s.status)
   const mic = useVoice((s) => s.mic)
   const level = useVoice((s) => s.level)
+  const live = useVoice((s) => s.live)
   const toggle = useVoice((s) => s.toggleMic)
   if (!status?.settings.enabled) return null
   const label =
@@ -28,6 +29,7 @@ export function MicButton({ disabled }: { disabled: boolean }) {
       title={label}
       aria-label={label}
       aria-pressed={mic === 'recording'}
+      data-live={mic === 'recording' && live}
       disabled={disabled || mic === 'transcribing'}
       className={cn(mic === 'recording' && 'bg-red-500/15 text-red-600')}
       style={

@@ -194,3 +194,11 @@ Kiểm xem có bản MMC studio nào đang chạy và giữ phím đó không tr
 **Quy tắc.** `expect(x).not.toContainText(...)` / `toHaveCount(0)` pass ngay nếu UI chưa kịp đổi. Trước khi kiểm "không có", chờ một dấu hiệu việc đã xong (lượt trả lời kết thúc, có tin mới, nút Gửi hiện lại…).
 
 **Vì sao.** Test "tắt tính năng → không còn tool" pass trong 55 ms vì kiểm khi trợ lý chưa trả lời — sẽ vẫn pass kể cả khi tính năng không tắt thật (#49).
+
+### 4.5. E2E chập chờn trên CI: chờ trạng thái THẬT, không chờ số giây cố định
+
+**Quy tắc.** Không viết "bấm → `waitForTimeout(800)` → bấm tiếp" hay "UI đã đổi → kiểm file ngay". Chờ đúng dấu hiệu việc đã xảy ra: thuộc tính / phần tử app tự báo khi xong (vd `data-live` khi micro thật sự thu), hoặc `expect.poll` cho file trên đĩa. Giao diện optimistic (dòng biến mất ngay) KHÔNG có nghĩa main đã làm xong.
+
+**Vì sao.** CI Windows chậm hơn máy dev nhiều lần: `voice.spec.ts` đỏ 2 lần vì nút micro đỏ ngay khi bấm nhưng getUserMedia chưa xong → bản ghi rỗng; `skills.spec.ts` đỏ vì kiểm thư mục ngay sau khi dòng bị gỡ (optimistic) lúc `rm` chưa chạy xong. Cả hai pass trên máy dev. Kèm theo: app im lặng khi bản ghi quá ngắn → nay báo "Bản ghi quá ngắn". Lỗi không truy được vì log của app nằm trong thư mục tạm bị xoá → `keepMainLog` chép `main.log` vào `test-results/` (CI tải lên khi đỏ).
+
+**Mẫu có sẵn.** `record()` trong `tests/e2e/voice.spec.ts`; `expect.poll(() => existsSync(...))` trong `tests/e2e/skills.spec.ts`; `keepMainLog` trong `tests/e2e/helpers.ts`.

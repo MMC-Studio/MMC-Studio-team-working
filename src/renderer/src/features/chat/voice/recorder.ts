@@ -16,7 +16,7 @@ export class MicSession {
 
   constructor(
     private readonly mode: 'record' | 'listen',
-    private readonly on: { speech?(): void; autoStop?(): void; level?(v: number): void }
+    private readonly on: { speech?(): void; autoStop?(): void; level?(v: number): void; live?(): void }
   ) {}
 
   async start(): Promise<void> {
@@ -37,8 +37,14 @@ export class MicSession {
     // Ngắt lời cần chắc chắn hơn (loa có thể lọt vào micro) → ngưỡng cao hơn.
     const vad = this.mode === 'listen' ? new Vad(0.06, 1_500, 300) : new Vad()
     this.startedAt = performance.now()
+    let live = false
     node.onaudioprocess = (e) => {
       if (this.stopped) return
+      // Khung âm thanh đầu tiên: micro đã thật sự thu (getUserMedia + AudioContext có thể mất cả giây trên máy chậm).
+      if (!live) {
+        live = true
+        this.on.live?.()
+      }
       const frame = new Float32Array(e.inputBuffer.getChannelData(0))
       const level = rms(frame)
       this.on.level?.(level)

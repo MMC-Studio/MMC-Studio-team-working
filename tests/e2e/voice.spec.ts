@@ -8,7 +8,7 @@ import {
   type ElectronApplication,
   type Page
 } from '@playwright/test'
-import { goTo, openSettings, waitForStartup } from './helpers'
+import { goTo, keepMainLog, openSettings, waitForStartup } from './helpers'
 
 // Giọng nói — chạy được khi KHÔNG có Claude CLI và KHÔNG có Python: MMC_FAKE_CHAT + MMC_FAKE_VOICE
 // (micro giả của Chromium, chép lời / đọc giả lập; chỉ bản chưa đóng gói).
@@ -36,10 +36,25 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await app?.close()
+  keepMainLog(userData, 'voice')
   rmSync(userData, { recursive: true, force: true })
 })
 
 const box = (): ReturnType<Page['getByRole']> => page.getByRole('textbox', { name: /Nhắn cho/ })
+
+/**
+ * Bấm micro, chờ micro THẬT SỰ thu (khung âm thanh đầu tiên — `data-live`), thu thêm 800 ms rồi bấm dừng.
+ * Trước đây chỉ chờ cố định 800 ms từ lúc bấm: trên CI chậm, getUserMedia + AudioContext chưa xong thì đã dừng
+ * → bản ghi rỗng, ô nhập trống (đỏ chập chờn ở voice.spec.ts:62).
+ */
+async function record(): Promise<void> {
+  const mic = page.getByTestId('mic-button')
+  await mic.click()
+  await expect(mic).toHaveAttribute('aria-pressed', 'true')
+  await expect(mic).toHaveAttribute('data-live', 'true', { timeout: 15_000 })
+  await page.waitForTimeout(800) // micro giả của Chromium phát tiếng bíp
+  await mic.click()
+}
 
 test('mặc định tắt: không có nút micro / loa', async () => {
   await goTo(page, '#/', box())
@@ -61,11 +76,7 @@ test('cài đặt: bật giọng nói, báo dung lượng tải, mặc định "
 
 test('nói → chữ điền vào ô nhập để sửa; gửi đi có nhãn "🎤 nói"; Mizuki biết là giọng nói', async () => {
   await goTo(page, '#/', box())
-  const mic = page.getByTestId('mic-button')
-  await mic.click()
-  await expect(mic).toHaveAttribute('aria-pressed', 'true')
-  await page.waitForTimeout(800) // micro giả của Chromium phát tiếng bíp
-  await mic.click()
+  await record()
   await expect(box()).toHaveValue('xin chào Mizuki, giọng nói giả lập', { timeout: 15_000 })
   await box().press('End')
   await box().pressSequentially(' nha')
@@ -84,14 +95,26 @@ test('nói → chữ điền vào ô nhập để sửa; gửi đi có nhãn "�
   await expect(speak).toHaveAttribute('aria-pressed', 'false')
 })
 
+test('bấm dừng khi micro chưa kịp thu: báo "quá ngắn", không im lặng, ô nhập giữ nguyên', async () => {
+  await goTo(page, '#/', box())
+  await box().fill('chữ đang gõ')
+  const mic = page.getByTestId('mic-button')
+  await mic.click()
+  await mic.click() // ngay lập tức: chưa có khung âm thanh nào
+  await expect(page.getByTestId('voice-error')).toContainText('Bản ghi quá ngắn')
+  await expect(mic).toHaveAttribute('aria-pressed', 'false')
+  await expect(box()).toHaveValue('chữ đang gõ')
+  await page.getByTestId('voice-error').getByRole('button').click()
+  await expect(page.getByTestId('voice-error')).toHaveCount(0)
+  await box().fill('')
+})
+
 test('chế độ "Gửi luôn": nói xong là gửi', async () => {
   await openSettings(page, 'capabilities', page.getByTestId('voice-settings'))
   await page.getByLabel('Nói xong', { exact: true }).selectOption('send')
   await goTo(page, '#/', box())
   const before = await page.getByTestId('message-user').count()
-  await page.getByTestId('mic-button').click()
-  await page.waitForTimeout(800)
-  await page.getByTestId('mic-button').click()
+  await record()
   await expect(page.getByTestId('message-user')).toHaveCount(before + 1, { timeout: 15_000 })
   await expect(page.getByTestId('message-user').last().getByTestId('voice-badge')).toBeVisible()
   await expect(box()).toHaveValue('')

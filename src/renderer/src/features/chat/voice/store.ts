@@ -11,6 +11,8 @@ type Transcript = { text: string; voice: MessageVoice }
 type VoiceState = {
   status: VoiceStatus | null
   mic: 'idle' | 'recording' | 'transcribing'
+  /** Đã nhận khung âm thanh đầu tiên của lần thu này (trước đó nút đã đỏ nhưng micro chưa thu được gì). */
+  live: boolean
   level: number
   error: string | null
   speakingId: string | null
@@ -38,9 +40,10 @@ export const useVoice = create<VoiceState>((set, get) => {
     const s = session
     session = null
     if (!s) return
-    set({ mic: 'transcribing', level: 0 })
+    set({ mic: 'transcribing', level: 0, live: false })
     const rec = await s.stop()
-    if (!rec || rec.durationMs < 300) return set({ mic: 'idle' })
+    // Bấm dừng khi micro chưa kịp thu (hoặc thu < 0,3 giây): báo rõ thay vì im lặng như không có gì xảy ra.
+    if (!rec || rec.durationMs < 300) return set({ mic: 'idle', error: 'too_short' })
     const r = await api.voice.transcribe(rec.wav, rec.durationMs)
     if ('error' in r) return set({ mic: 'idle', error: r.error })
     const text = r.text.trim()
@@ -60,6 +63,7 @@ export const useVoice = create<VoiceState>((set, get) => {
   return {
     status: null,
     mic: 'idle',
+    live: false,
     level: 0,
     error: null,
     speakingId: null,
@@ -73,15 +77,16 @@ export const useVoice = create<VoiceState>((set, get) => {
       get().stopSpeaking() // bắt đầu nói → Mizuki dừng đọc
       const s = new MicSession('record', {
         autoStop: () => void finishRecording(),
-        level: (v) => set({ level: v })
+        level: (v) => set({ level: v }),
+        live: () => session === s && set({ live: true })
       })
       session = s
-      set({ mic: 'recording', error: null })
+      set({ mic: 'recording', live: false, error: null })
       try {
         await s.start()
       } catch {
         session = null
-        set({ mic: 'idle', error: 'mic_denied' })
+        set({ mic: 'idle', live: false, error: 'mic_denied' })
       }
     },
 

@@ -8,7 +8,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { z } from 'zod'
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { goTo, waitForStartup } from './helpers'
+import { goTo, keepMainLog, waitForStartup } from './helpers'
 
 // Kho plugin online (8a): nguồn mặc định (đã duyệt) + nguồn tự thêm, xem trước (SHA, license, file bị bỏ, cảnh báo),
 // cài theo SHA, skill từ kho chỉ dùng khi gọi đích danh, cập nhật có diff, file bị sửa ngoài app, xoá nguồn giữ plugin,
@@ -173,6 +173,7 @@ test.afterAll(async () => {
   await app?.close()
   server?.close()
   mcpServer?.close()
+  keepMainLog(userData, 'plugin-store')
   rmSync(userData, { recursive: true, force: true })
 })
 

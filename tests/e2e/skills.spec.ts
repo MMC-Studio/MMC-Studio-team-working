@@ -168,5 +168,6 @@ test('gỡ skill phải qua hộp xác nhận; Huỷ thì còn', async () => {
   await pluginMenu(page, 'skill:bao-cao-tuan', 'remove')
   await page.getByTestId('plugin-remove-confirm').click()
   await expect(pluginRow(page, 'skill:bao-cao-tuan')).toHaveCount(0, { timeout: 1_000 })
-  expect(existsSync(join(work, 'userData', 'skills', 'bao-cao-tuan'))).toBe(false)
+  // Dòng biến mất NGAY (optimistic) trước khi main xoá xong thư mục → chờ, không kiểm một lần (từng đỏ trên CI).
+  await expect.poll(() => existsSync(join(work, 'userData', 'skills', 'bao-cao-tuan')), { timeout: 5_000 }).toBe(false)
 })

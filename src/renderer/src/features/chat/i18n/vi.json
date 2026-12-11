@@ -243,6 +243,7 @@
     "errors": {
       "generic": "Giọng nói gặp lỗi ({{code}}).",
       "mic_denied": "Không mở được micro — kiểm tra quyền micro của Windows (Cài đặt → Quyền riêng tư → Micro).",
+      "too_short": "Bản ghi quá ngắn: chờ micro bắt đầu thu rồi nói, nói xong mới bấm dừng.",
       "nothing_heard": "Không nghe thấy gì, thử nói lại gần micro hơn.",
       "pack_missing": "Chưa tải gói giọng nói — vào Cài đặt → Giọng nói.",
       "model_missing": "Chưa tải model nhận giọng nói đang chọn — vào Cài đặt → Giọng nói.",
