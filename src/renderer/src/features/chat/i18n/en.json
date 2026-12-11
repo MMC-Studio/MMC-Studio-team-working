@@ -243,6 +243,7 @@
     "errors": {
       "generic": "Voice error ({{code}}).",
       "mic_denied": "Could not open the microphone — check Windows microphone permissions.",
+      "too_short": "Recording too short: wait for the mic to start, then speak before pressing stop.",
       "nothing_heard": "Nothing heard, try again closer to the mic.",
       "pack_missing": "Voice pack not downloaded — see Settings → Voice.",
       "model_missing": "The selected speech model is not downloaded — see Settings → Voice.",

@@ -1,3 +1,5 @@
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, type Locator, type Page } from '@playwright/test'
 
 /**
@@ -54,4 +56,16 @@ export async function enablePlugin(page: Page, key: string): Promise<void> {
 export async function pluginAdd(page: Page, item: string): Promise<void> {
   await page.getByTestId('plugins-add').click()
   await page.getByTestId(`plugins-add-${item}`).click()
+}
+
+/**
+ * Giữ `logs/main.log` của lần chạy app này vào `test-results/` (CI tải lên khi e2e đỏ) TRƯỚC khi xoá thư mục tạm.
+ * Không có log thì lỗi chập chờn trên CI không truy được nguyên nhân (vd nguồn plugin lỗi mạng chỉ ghi ở main.log).
+ */
+export function keepMainLog(userData: string, name: string): void {
+  const log = join(userData, 'logs', 'main.log')
+  if (!existsSync(log)) return
+  const dir = join(__dirname, '..', '..', 'test-results')
+  mkdirSync(dir, { recursive: true })
+  copyFileSync(log, join(dir, `${name}-main.log`))
 }
