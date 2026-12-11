@@ -130,6 +130,7 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     oauth,
     accounts: new SavedAccountStore(join(userData, 'secrets'), safeStorage),
     teamData,
+    devTools: !app.isPackaged,
     supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
     getWindow,
     getProvider,

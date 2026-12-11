@@ -38,6 +38,14 @@ export const TEAM_DATA_TIMEOUT_MS = 10_000
 
 export const TEAM_DATA_LIMIT_MAX = 100
 export const TEAM_DATA_LIMIT_DEFAULT = 50
+/**
+ * Trần số dòng responder ĐỌC bên trong để tính số tổng (`getTeamSummary`, `getMemberStats`) — chỉ trả số tổng,
+ * không trả các dòng này. Phép đếm dùng `count` + `head: true` (không đọc dòng). Chạm trần → `truncated: true`.
+ */
+export const TEAM_DATA_SCAN_TASKS_MAX = 2_000
+export const TEAM_DATA_SCAN_EVENTS_MAX = 10_000
+/** Múi giờ để tính "hôm nay" cho task quá hạn (`getOverdue`, `overdueTasks`) — chủ dự án chốt 2026-12-11. */
+export const TEAM_DATA_TIME_ZONE = 'Asia/Ho_Chi_Minh'
 export const METRIC_RANGES = ['day', 'week'] as const
 export type MetricRange = (typeof METRIC_RANGES)[number]
 
@@ -77,6 +85,8 @@ export const teamDataQuerySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('getMemberStats'), args: getMemberStatsArgsSchema }).strict()
 ])
 export type TeamDataQuery = z.infer<typeof teamDataQuerySchema>
+/** Yêu cầu trước khi điền mặc định (vd `listTasks` không cần `limit`). */
+export type TeamDataQueryInput = z.input<typeof teamDataQuerySchema>
 export type TeamDataArgs<K extends TeamDataKind> = z.input<(typeof teamDataArgsSchemas)[K]>
 
 // ---------------- Đầu ra ----------------
@@ -94,7 +104,9 @@ export const teamSummarySchema = z
     doneTasks: count,
     overdueTasks: count,
     /** Tổng giờ ước lượng của task chưa xong. */
-    openEstimateHours: hours
+    openEstimateHours: hours,
+    /** Số task mở có ước lượng vượt `TEAM_DATA_SCAN_TASKS_MAX` → `openEstimateHours` chỉ tính phần đã đọc. */
+    truncated: z.boolean()
   })
   .strict()
 
@@ -152,6 +164,9 @@ export const memberStatsSchema = z
   })
   .strict()
 
+/** Kết quả `getMemberStats`: 4 chỉ số + `truncated` khi task / sự kiện vượt trần đọc (chỉ số chỉ tính phần đã đọc). */
+export const memberStatsResultSchema = memberStatsSchema.extend({ truncated: z.boolean() }).strict()
+
 export type TeamMember = z.infer<typeof teamMemberSchema>
 export type TeamSummary = z.infer<typeof teamSummarySchema>
 export type TeamTask = z.infer<typeof teamTaskSchema>
@@ -159,12 +174,13 @@ export type TaskList = z.infer<typeof taskListSchema>
 export type Overdue = z.infer<typeof overdueSchema>
 export type MetricRatio = z.infer<typeof metricRatioSchema>
 export type MemberStats = z.infer<typeof memberStatsSchema>
+export type MemberStatsResult = z.infer<typeof memberStatsResultSchema>
 
 export const teamDataOutputSchemas = {
   getTeamSummary: teamSummarySchema,
   listTasks: taskListSchema,
   getOverdue: overdueSchema,
-  getMemberStats: memberStatsSchema
+  getMemberStats: memberStatsResultSchema
 } as const satisfies Record<TeamDataKind, z.ZodType>
 
 export type TeamDataOutput<K extends TeamDataKind> = z.infer<(typeof teamDataOutputSchemas)[K]>

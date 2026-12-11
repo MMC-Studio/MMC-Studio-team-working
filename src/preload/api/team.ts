@@ -1,6 +1,7 @@
 import { ipcRenderer } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { TeamApi } from '@shared/api/team'
+import type { TeamDataRequestMessage } from '@shared/teamData'
 import { subscribe } from './subscribe'
 
 /** Mảng B — Team & Quản lý: chấm công, học tập, ý tưởng, feedback, lập kế hoạch, thông báo. */
@@ -41,5 +42,10 @@ export const teamApi: TeamApi = {
   dayPlanner: {
     plan: (request) => ipcRenderer.invoke(IPC.plannerDay, request),
     report: (request) => ipcRenderer.invoke(IPC.plannerReport, request)
+  },
+  teamData: {
+    onRequest: (listener) => subscribe<TeamDataRequestMessage>(IPC.teamDataRequest, listener),
+    respond: (response) => ipcRenderer.invoke(IPC.teamDataRespond, response),
+    devRequest: (query) => ipcRenderer.invoke(IPC.teamDataDevRequest, query)
   }
 }

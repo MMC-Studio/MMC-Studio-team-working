@@ -12,7 +12,7 @@ import {
   type PlanResult,
   type TextResult
 } from '@shared/schemas'
-import { teamDataResponseSchema } from '@shared/teamData'
+import { teamDataQuerySchema, teamDataResponseSchema } from '@shared/teamData'
 import { completeText, type AIProvider } from '../ai/AIProvider'
 import { buildCoachPrompt, buildSummaryPrompt, cleanText } from '../feedback/prompts'
 import { buildPlanPrompt, parsePlan } from '../planner/taskPlan'
@@ -25,7 +25,9 @@ export type TeamIpcDeps = {
   handle: HandleFn
   oauth: OAuthLoopback
   accounts: SavedAccountStore
-  teamData: Pick<TeamDataBridge, 'respond'>
+  teamData: Pick<TeamDataBridge, 'respond' | 'request'>
+  /** `!app.isPackaged`: chỉ bản dev / e2e mới có kênh `teamData:devRequest` (nút thử trong Cài đặt). */
+  devTools: boolean
   supabaseUrl: string | undefined
   getWindow(): BrowserWindow | null
   getProvider(): AIProvider
@@ -67,6 +69,10 @@ export function registerTeamIpc(deps: TeamIpcDeps): void {
 
   // Cầu dữ liệu team (B0.1): renderer trả kết quả; bridge kiểm id, uid và schema theo kind.
   handle(IPC.teamDataRespond, teamDataResponseSchema, (payload) => deps.teamData.respond(payload))
+  // Bản cài KHÔNG đăng ký: renderer không có đường nào tự gọi cầu, chỉ trợ lý (A1.1) gọi từ main.
+  if (deps.devTools) {
+    handle(IPC.teamDataDevRequest, teamDataQuerySchema, ({ kind, args }) => deps.teamData.request(kind, args))
+  }
 
   handle(IPC.notifyShow, desktopNotificationSchema, ({ title, body, route }) => {
     const win = deps.getWindow()
