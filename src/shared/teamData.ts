@@ -44,8 +44,6 @@ export const TEAM_DATA_LIMIT_DEFAULT = 50
  */
 export const TEAM_DATA_SCAN_TASKS_MAX = 2_000
 export const TEAM_DATA_SCAN_EVENTS_MAX = 10_000
-/** Múi giờ để tính "hôm nay" cho task quá hạn (`getOverdue`, `overdueTasks`) — chủ dự án chốt 2026-12-11. */
-export const TEAM_DATA_TIME_ZONE = 'Asia/Ho_Chi_Minh'
 export const METRIC_RANGES = ['day', 'week'] as const
 export type MetricRange = (typeof METRIC_RANGES)[number]
 

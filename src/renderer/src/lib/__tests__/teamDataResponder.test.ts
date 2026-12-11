@@ -6,7 +6,7 @@ import {
   type TeamDataKind,
   type TeamDataRequestMessage
 } from '@shared/teamData'
-import { answerTeamDataRequest, todayInTeamZone, type ResponderDeps } from '../teamDataResponder'
+import { answerTeamDataRequest, type ResponderDeps } from '../teamDataResponder'
 import type { Supabase } from '../supabase'
 
 const UID = '11111111-1111-4111-8111-111111111111'
@@ -14,8 +14,11 @@ const OTHER = '22222222-2222-4222-8222-222222222222'
 const TEAM = '33333333-3333-4333-8333-333333333333'
 const PROJECT = '44444444-4444-4444-8444-444444444444'
 const REQ_ID = '55555555-5555-4555-8555-555555555555'
-/** 2026-12-11 01:30 giờ VN = 2026-12-10 18:30 UTC — "hôm nay" theo giờ VN là 11, theo UTC là 10. */
-const NOW = new Date('2026-12-10T18:30:00Z')
+/**
+ * 2026-12-11 01:30 GIỜ MÁY — "hôm nay" = 2026-12-11 ở mọi múi giờ. Chạy test cả TZ=Asia/Ho_Chi_Minh và TZ=UTC
+ * (như B0.1a): nếu code dùng `toISOString()` (giờ UTC) thay vì giờ máy, TZ=Asia/Ho_Chi_Minh sẽ ra 2026-12-10 → đỏ.
+ */
+const NOW = new Date(2026, 11, 11, 1, 30)
 
 type Call = { method: string; args: unknown[] }
 type Query = { table: string; calls: Call[] }
@@ -177,10 +180,14 @@ describe('answerTeamDataRequest — lỗi Supabase', () => {
 })
 
 describe('answerTeamDataRequest — 4 câu truy vấn cố định', () => {
-  it('"hôm nay" tính theo giờ Việt Nam', () => {
-    expect(todayInTeamZone(NOW)).toBe('2026-12-11')
-    expect(todayInTeamZone(new Date('2026-12-11T16:59:59Z'))).toBe('2026-12-11')
-    expect(todayInTeamZone(new Date('2026-12-11T17:00:00Z'))).toBe('2026-12-12')
+  it.each([
+    [new Date(2026, 11, 11, 0, 0, 0), '2026-12-11'],
+    [new Date(2026, 11, 11, 23, 59, 59), '2026-12-11'],
+    [new Date(2026, 11, 12, 0, 0, 0), '2026-12-12']
+  ])('"hôm nay" theo giờ máy: %s → quá hạn khi hạn trước %s', async (now, today) => {
+    const { client, queries } = fakeClient(() => ({ data: [] }))
+    await answerTeamDataRequest(message('getOverdue'), deps(client, { now: () => now }))
+    expect(has(queries[0], 'lt', 'due_date', today)).toBe(true)
   })
 
   it('getTeamSummary: đếm bằng count head:true, thành viên không có email, kết quả khớp schema', async () => {
@@ -205,7 +212,7 @@ describe('answerTeamDataRequest — 4 câu truy vấn cố định', () => {
       }
     })
     expect(teamDataResultSchema('getTeamSummary').safeParse(res.result).success).toBe(true)
-    // 3 phép đếm không đọc dòng; quá hạn = chưa done, hạn trước hôm nay giờ VN.
+    // 3 phép đếm không đọc dòng; quá hạn = chưa done, hạn trước hôm nay (giờ máy).
     const counts = queries.filter(isHead)
     expect(counts).toHaveLength(3)
     expect(counts.some((q) => has(q, 'neq', 'status', 'done') && has(q, 'lt', 'due_date', '2026-12-11'))).toBe(true)
@@ -266,7 +273,7 @@ describe('answerTeamDataRequest — 4 câu truy vấn cố định', () => {
     expect(over.result).toEqual({ ok: false, error: 'invalid_response' })
   })
 
-  it('getOverdue: chưa done, hạn trước hôm nay (giờ VN), nhóm theo người, hạn cũ nhất trước, ≤ 100', async () => {
+  it('getOverdue: chưa done, hạn trước hôm nay (giờ máy), nhóm theo người, hạn cũ nhất trước, ≤ 100', async () => {
     const rows = [
       task(1, { due_date: '2026-11-01', assignee_id: OTHER }),
       task(2, { due_date: '2026-11-05', assignee_id: UID }),

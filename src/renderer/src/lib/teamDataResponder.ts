@@ -3,7 +3,6 @@ import {
   TEAM_DATA_LIMIT_MAX,
   TEAM_DATA_SCAN_EVENTS_MAX,
   TEAM_DATA_SCAN_TASKS_MAX,
-  TEAM_DATA_TIME_ZONE,
   teamDataQuerySchema,
   type MemberStatsResult,
   type Overdue,
@@ -19,6 +18,7 @@ import {
 } from '@shared/teamData'
 import { computeMemberStats, rangeBounds, type MetricEvent, type MetricTask } from '@shared/teamMetrics'
 import type { TaskRow } from '@shared/supabase.types'
+import { localDate } from '@renderer/features/work/logic'
 import { dbErrorCode, type Supabase } from './supabase'
 
 /**
@@ -77,16 +77,6 @@ function checkCount(res: { count: number | null; error: unknown }): number {
   return res.count
 }
 
-/** "Hôm nay" dạng YYYY-MM-DD theo giờ Việt Nam (task quá hạn = chưa xong, hạn trước ngày này). */
-export function todayInTeamZone(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: TEAM_DATA_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(now)
-}
-
 function chunks<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = []
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
@@ -114,7 +104,8 @@ function toTask(row: TaskPick, names: Map<string, string>): TeamTask {
 }
 
 async function getTeamSummary(db: Supabase, teamId: string, now: Date): Promise<TeamSummary> {
-  const today = todayInTeamZone(now)
+  // "Hôm nay" theo giờ máy, giống trang Tiến độ team (`progressOf`) — task quá hạn = chưa xong, hạn trước ngày này.
+  const today = localDate(now)
   const head = { count: 'exact', head: true } as const
   const [team, memberRows, total, done, overdue, open] = await Promise.all([
     db.from('teams').select('name').eq('id', teamId).maybeSingle(),
@@ -177,7 +168,7 @@ async function getOverdue(db: Supabase, teamId: string, assigneeId: string | und
     .select(TASK_COLUMNS)
     .eq('team_id', teamId)
     .neq('status', 'done')
-    .lt('due_date', todayInTeamZone(now))
+    .lt('due_date', localDate(now))
   if (assigneeId) q = q.eq('assignee_id', assigneeId)
   const rows = check(await q.order('due_date', { ascending: true }).order('id').limit(TEAM_DATA_LIMIT_MAX + 1)) as TaskPick[]
   const kept = rows.slice(0, TEAM_DATA_LIMIT_MAX)
