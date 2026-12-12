@@ -45,10 +45,10 @@ export function ComputerOverlay() {
       )}
       {status.screenAccess && (
         <div
-          className="pointer-events-auto flex items-center gap-2 rounded-full border border-orange-500/40 bg-card px-3 py-1.5 text-xs shadow-lg"
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-warning/40 bg-card px-3 py-1.5 text-xs shadow-lg"
           data-testid="screen-access-indicator"
         >
-          <Eye className="size-3.5 text-orange-600" />
+          <Eye className="size-3.5 text-warning" />
           {t('indicator', { hotkey })}
           <Button variant="destructive" size="sm" className="h-6 px-2 text-xs" onClick={() => void emergencyStop()}>
             {t('stop.short')}

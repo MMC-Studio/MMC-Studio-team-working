@@ -1,8 +1,9 @@
-import { Globe, KeyRound, Plus, X } from 'lucide-react'
+import { Globe, KeyRound, Plus, TriangleAlert, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { McpServerInfo, McpServerType } from '@shared/agents'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Input, Label, Select, Textarea } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/utils'
@@ -122,7 +123,7 @@ export function McpServersSection({
               {s.origin && (
                 <p className="text-xs text-muted-foreground" data-testid="mcp-store-state" data-review={s.origin.review ?? ''}>
                   {s.origin.review
-                    ? <span className={s.origin.review === 'first' ? '' : 'font-medium text-orange-700 dark:text-orange-300'}>{t(`mcp.store.review.${s.origin.review}`)}</span>
+                    ? <span className={s.origin.review === 'first' ? '' : 'font-medium text-warning'}>{t(`mcp.store.review.${s.origin.review}`)}</span>
                     : t('mcp.store.approved', { count: s.origin.approvedTools ?? 0 })}
                 </p>
               )}
@@ -156,9 +157,9 @@ export function McpServersSection({
         <div className="space-y-3 rounded-md border p-3" data-testid="mcp-form">
           <h3 className="font-medium">{t('mcp.formTitle')}</h3>
           {prefill && (
-            <p className="rounded-md border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-xs" data-testid="mcp-prefill-hint">
+            <Callout tone="warning" icon={<TriangleAlert />} data-testid="mcp-prefill-hint">
               {t('mcp.prefillHint')}
-            </p>
+            </Callout>
           )}
           <div className="flex flex-wrap gap-3">
             <div className="space-y-1">

@@ -2,7 +2,9 @@ import { Camera, Eye, EyeOff, FolderOpen, OctagonX, ShieldAlert, TriangleAlert }
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ScreenPreview } from '@shared/computer'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Dialog, DialogClose, DialogContent } from '@renderer/components/ui/dialog'
 import { api } from '@renderer/lib/api'
 import { useSync } from '@renderer/lib/sync'
@@ -20,10 +22,9 @@ function WarningDialog({ open, onOpenChange, hotkey }: { open: boolean; onOpenCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('warning.title')} className="max-w-lg" data-testid="computer-warning">
         <div className="space-y-3 text-sm">
-          <p className="flex items-start gap-2 rounded-md bg-orange-500/10 p-3 text-orange-800 dark:text-orange-200">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          <Callout tone="warning" icon={<TriangleAlert />} className="text-sm">
             {t('warning.lead')}
-          </p>
+          </Callout>
           <ul className="list-disc space-y-1.5 pl-5">
             {points.map((p) => (
               <li key={p}>{p}</li>
@@ -93,9 +94,7 @@ export function ComputerPage() {
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-semibold">
             {t('title')}
-            <span className="rounded bg-orange-500/15 px-1.5 py-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300">
-              {t('experimental')}
-            </span>
+            <Badge variant="warning">{t('experimental')}</Badge>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
         </div>
@@ -125,7 +124,7 @@ export function ComputerPage() {
             <ShieldAlert className="size-4 text-primary" />
             <span>{t('hotkey.label')}</span>
             <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{hotkey}</kbd>
-            <span className={status.armed ? 'text-green-700 dark:text-green-400' : 'text-muted-foreground'}>
+            <span className={status.armed ? 'text-success' : 'text-muted-foreground'}>
               {status.armed ? t('hotkey.armed') : status.enabled ? t('hotkey.failed') : t('hotkey.off')}
             </span>
           </div>

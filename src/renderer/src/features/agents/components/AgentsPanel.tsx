@@ -1,8 +1,10 @@
-import { Check, Copy, OctagonX, Plus, ShieldAlert, Trash2 } from 'lucide-react'
+import { Check, Copy, OctagonX, Plus, ShieldAlert, Trash2, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NewAgentToken } from '@shared/agents'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
+import { Callout } from '@renderer/components/ui/callout'
 import { Dialog, DialogContent } from '@renderer/components/ui/dialog'
 import { Input, Label } from '@renderer/components/ui/input'
 import { api } from '@renderer/lib/api'
@@ -85,7 +87,7 @@ export function AgentsPanel() {
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3 text-sm" data-testid="agents-server-status">
-            <span className={cn('size-2 rounded-full', status.running ? 'bg-green-500' : 'bg-muted-foreground/40')} />
+            <span className={cn('size-2 rounded-full', status.running ? 'bg-success' : 'bg-muted-foreground/40')} />
             {status.running ? t('server.running', { url: status.url }) : t('server.stopped')}
             {status.armed && (
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -160,9 +162,7 @@ export function AgentsPanel() {
               {status.clients.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-3 py-2" data-testid="agent-client">
                   <span className="font-medium">{c.name}</span>
-                  <span className={cn('rounded px-1.5 py-0.5 text-xs', c.approved ? 'bg-green-500/15 text-green-700 dark:text-green-300' : 'bg-muted text-muted-foreground')}>
-                    {c.approved ? t('clients.approved') : t('clients.waiting')}
-                  </span>
+                  <Badge variant={c.approved ? 'success' : 'muted'}>{c.approved ? t('clients.approved') : t('clients.waiting')}</Badge>
                   <span className="text-xs text-muted-foreground">
                     {c.lastSeenAt ? t('clients.lastSeen', { time: new Date(c.lastSeenAt).toLocaleString() }) : t('clients.never')} ·{' '}
                     {t('clients.requests', { count: c.requestCount })}
@@ -192,7 +192,7 @@ export function AgentsPanel() {
                     <span className="w-12 shrink-0 text-xs text-muted-foreground">{hhmm(e.createdAt)}</span>
                     <span className="w-28 shrink-0 truncate font-medium">{e.clientName}</span>
                     <span className="w-24 shrink-0 text-xs text-muted-foreground">{e.tool}</span>
-                    <span className={cn('w-20 shrink-0 text-xs', e.status === 'done' ? 'text-green-700 dark:text-green-400' : e.status === 'error' || e.status === 'rejected' ? 'text-destructive' : 'text-muted-foreground')}>
+                    <span className={cn('w-20 shrink-0 text-xs', e.status === 'done' ? 'text-success' : e.status === 'error' || e.status === 'rejected' ? 'text-destructive' : 'text-muted-foreground')}>
                       {t(`history.status.${e.status}`)}
                     </span>
                     <span className="min-w-0 truncate text-xs">{e.input}</span>
@@ -223,7 +223,9 @@ export function AgentsPanel() {
         {created && (
           <DialogContent title={t('token.title', { name: created.client.name })} className="max-w-2xl" data-testid="agent-token">
             <div className="space-y-3 text-sm">
-              <p className="rounded-md bg-orange-500/10 p-2 text-orange-800 dark:text-orange-200">{t('token.once')}</p>
+              <Callout tone="warning" icon={<TriangleAlert />} className="text-sm">
+                {t('token.once')}
+              </Callout>
               <CopyBlock label={t('token.token')} value={created.token} testId="agent-token-value" />
               <CopyBlock label={t('token.claudeCode')} value={created.claudeCode} />
               <CopyBlock label={t('token.claudeDesktop')} value={created.claudeDesktop} />
