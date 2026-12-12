@@ -109,7 +109,8 @@ async function getTeamSummary(db: Supabase, teamId: string, now: Date): Promise<
   const head = { count: 'exact', head: true } as const
   const [team, memberRows, total, done, overdue, open] = await Promise.all([
     db.from('teams').select('name').eq('id', teamId).maybeSingle(),
-    db.from('team_members').select('user_id, role').eq('team_id', teamId).limit(TEAM_DATA_LIMIT_MAX),
+    // Đọc thêm 1 dòng để biết có hơn 100 thành viên không (giống `listTasks`).
+    db.from('team_members').select('user_id, role').eq('team_id', teamId).order('user_id').limit(TEAM_DATA_LIMIT_MAX + 1),
     db.from('tasks').select('id', head).eq('team_id', teamId),
     db.from('tasks').select('id', head).eq('team_id', teamId).eq('status', 'done'),
     db.from('tasks').select('id', head).eq('team_id', teamId).neq('status', 'done').lt('due_date', today),
@@ -124,13 +125,14 @@ async function getTeamSummary(db: Supabase, teamId: string, now: Date): Promise<
   if (team.error) throw team.error
   // RLS ẩn team người dùng không thuộc → không có dòng.
   if (!team.data) throw new TeamDataFailure('not_allowed')
-  const members = check(memberRows)
+  const memberList = check(memberRows)
+  const members = memberList.slice(0, TEAM_DATA_LIMIT_MAX)
   const profiles = members.length
     ? check(await db.from('profiles').select('id, display_name').in('id', members.map((m) => m.user_id)))
     : []
   const names = new Map(profiles.map((p) => [p.id, p.display_name]))
   const openRows = check(open)
-  const truncated = openRows.length > TEAM_DATA_SCAN_TASKS_MAX
+  const truncated = openRows.length > TEAM_DATA_SCAN_TASKS_MAX || memberList.length > TEAM_DATA_LIMIT_MAX
   const hours = openRows.slice(0, TEAM_DATA_SCAN_TASKS_MAX).reduce((h, r) => h + Number(r.estimate_hours ?? 0), 0)
   return {
     teamName: team.data.name,
@@ -268,8 +270,9 @@ export async function answerTeamDataRequest(
     const query = teamDataQuerySchema.safeParse({ kind: message.kind, args: message.args })
     if (!query.success) return fail('invalid_response')
     const data = await run(db, teamId, query.data, deps.now?.() ?? new Date())
-    // Đổi tài khoản trong lúc truy vấn → bỏ dữ liệu.
+    // Đổi tài khoản / đổi team trong lúc truy vấn → bỏ dữ liệu (không trả dữ liệu team cũ như của team đang chọn).
     if (deps.getUid() !== message.uid) return fail('account_changed')
+    if (deps.getTeamId() !== teamId) return fail('team_changed')
     return reply({ ok: true, data })
   } catch (err) {
     return fail(toTeamDataError(err))

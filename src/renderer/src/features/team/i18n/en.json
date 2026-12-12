@@ -129,6 +129,7 @@
       "renderer_unavailable": "The app window is not ready.",
       "timeout": "No result within 10 seconds.",
       "account_changed": "The account just changed; the old result was dropped.",
+      "team_changed": "You just switched teams; the old team's result was dropped. Ask again.",
       "not_allowed": "You are not allowed to see this data.",
       "network_error": "Cannot reach the team server.",
       "invalid_response": "The result was invalid.",

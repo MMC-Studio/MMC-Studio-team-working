@@ -146,6 +146,25 @@ describe('answerTeamDataRequest — chặn trước khi truy vấn', () => {
     const res = await answerTeamDataRequest(message('listTasks'), deps(client, { getUid: () => uid }))
     expect(res.result).toEqual({ ok: false, error: 'account_changed' })
   })
+
+  it('đổi team đang chọn trong lúc truy vấn → team_changed, không trả dữ liệu của team cũ', async () => {
+    let teamId = TEAM
+    const { client, queries } = fakeClient(() => {
+      teamId = OTHER
+      return { data: [task(1)] }
+    })
+    const res = await answerTeamDataRequest(message('listTasks'), deps(client, { getTeamId: () => teamId }))
+    expect(res).toEqual({ id: REQ_ID, uid: UID, result: { ok: false, error: 'team_changed' } })
+    // Truy vấn vẫn chạy theo team lúc nhận yêu cầu (không lẫn team mới).
+    expect(queries.filter((q) => q.table === 'tasks').every((q) => has(q, 'eq', 'team_id', TEAM))).toBe(true)
+    expect(teamDataResultSchema('listTasks').safeParse(res.result).success).toBe(true)
+  })
+
+  it('team không đổi → trả dữ liệu bình thường', async () => {
+    const { client } = fakeClient(() => ({ data: [task(1)] }))
+    const res = await answerTeamDataRequest(message('listTasks'), deps(client))
+    expect(res.result).toMatchObject({ ok: true })
+  })
 })
 
 describe('answerTeamDataRequest — lỗi Supabase', () => {
@@ -231,6 +250,46 @@ describe('answerTeamDataRequest — 4 câu truy vấn cố định', () => {
     const res = await answerTeamDataRequest(message('getTeamSummary'), deps(client))
     expect(res.result).toMatchObject({ ok: true, data: { openEstimateHours: TEAM_DATA_SCAN_TASKS_MAX, truncated: true } })
     expect(queries.some((q) => has(q, 'limit', TEAM_DATA_SCAN_TASKS_MAX + 1))).toBe(true)
+  })
+
+  it('getTeamSummary: hơn 100 thành viên → trả 100, truncated (đọc 101 dòng để biết)', async () => {
+    const people = Array.from({ length: TEAM_DATA_LIMIT_MAX + 1 }, (_, i) => ({
+      user_id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+      role: 'member'
+    }))
+    const { client, queries } = fakeClient((q) => {
+      if (q.table === 'teams') return { data: { name: 'MMC' } }
+      if (q.table === 'team_members') return { data: people }
+      if (q.table === 'profiles') return { data: [] }
+      if (isHead(q)) return { count: 0 }
+      return { data: [] }
+    })
+    const res = await answerTeamDataRequest(message('getTeamSummary'), deps(client))
+    expect(res.result).toMatchObject({ ok: true, data: { truncated: true } })
+    const data = (res.result as { data: { members: unknown[] } }).data
+    expect(data.members).toHaveLength(TEAM_DATA_LIMIT_MAX)
+    const members = queries.find((q) => q.table === 'team_members')!
+    expect(has(members, 'limit', TEAM_DATA_LIMIT_MAX + 1)).toBe(true)
+    // Chỉ hỏi tên của 100 người được trả về.
+    const profiles = queries.find((q) => q.table === 'profiles')!
+    expect((profiles.calls.find((c) => c.method === 'in')!.args[1] as unknown[]).length).toBe(TEAM_DATA_LIMIT_MAX)
+    expect(teamDataResultSchema('getTeamSummary').safeParse(res.result).success).toBe(true)
+  })
+
+  it('getTeamSummary: đúng 100 thành viên → không truncated', async () => {
+    const people = Array.from({ length: TEAM_DATA_LIMIT_MAX }, (_, i) => ({
+      user_id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+      role: 'member'
+    }))
+    const { client } = fakeClient((q) => {
+      if (q.table === 'teams') return { data: { name: 'MMC' } }
+      if (q.table === 'team_members') return { data: people }
+      if (q.table === 'profiles') return { data: [] }
+      if (isHead(q)) return { count: 0 }
+      return { data: [] }
+    })
+    const res = await answerTeamDataRequest(message('getTeamSummary'), deps(client))
+    expect(res.result).toMatchObject({ ok: true, data: { truncated: false } })
   })
 
   it('listTasks: đúng cột, lọc theo tham số, lấy limit+1 để biết truncated, tên dự án', async () => {

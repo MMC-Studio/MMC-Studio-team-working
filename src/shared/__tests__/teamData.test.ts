@@ -150,6 +150,27 @@ describe('schema đầu ra', () => {
     expect(result.safeParse({ ok: true, data: noFlag }).success).toBe(false)
   })
 
+  it('getTeamSummary: tối đa 100 thành viên trả về (đủ hơn thì responder cắt + bật truncated)', () => {
+    const member = { id: UUID, name: 'A', role: 'member' }
+    const data = (n: number) => ({
+      teamName: 'MMC',
+      members: Array.from({ length: n }, () => member),
+      totalTasks: 0,
+      doneTasks: 0,
+      overdueTasks: 0,
+      openEstimateHours: 0,
+      truncated: true
+    })
+    const result = teamDataResultSchema('getTeamSummary')
+    expect(result.safeParse({ ok: true, data: data(100) }).success).toBe(true)
+    expect(result.safeParse({ ok: true, data: data(101) }).success).toBe(false)
+  })
+
+  it('có team_changed (đổi team giữa chừng), tách khỏi account_changed', () => {
+    expect(TEAM_DATA_ERRORS).toContain('team_changed')
+    expect(teamDataResultSchema('listTasks').safeParse({ ok: false, error: 'team_changed' }).success).toBe(true)
+  })
+
   it('getMemberStats: 4 chỉ số + truncated (B0.1c), không trường thừa', () => {
     const stats = computeMemberStats([], [], UUID, 'week', new Date())
     const result = teamDataResultSchema('getMemberStats')

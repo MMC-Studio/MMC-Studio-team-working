@@ -129,6 +129,7 @@
       "renderer_unavailable": "Cửa sổ app chưa sẵn sàng.",
       "timeout": "Quá 10 giây chưa có kết quả.",
       "account_changed": "Tài khoản vừa đổi, kết quả cũ đã bỏ.",
+      "team_changed": "Bạn vừa đổi team, kết quả của team cũ đã bỏ. Hỏi lại là được.",
       "not_allowed": "Bạn không có quyền xem dữ liệu này.",
       "network_error": "Không kết nối được máy chủ team.",
       "invalid_response": "Kết quả không hợp lệ.",
