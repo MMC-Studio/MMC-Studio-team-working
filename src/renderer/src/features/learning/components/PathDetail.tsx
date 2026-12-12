@@ -30,7 +30,7 @@ function StepItem({ step, editable, onQuiz }: { step: LearningStepRow; editable:
           disabled={!editable}
           title={t(`step.status.${step.status}`)}
           aria-label={t(`step.status.${step.status}`)}
-          className={cn('shrink-0', step.status === 'done' ? 'text-green-600' : step.status === 'doing' ? 'text-primary' : 'text-muted-foreground')}
+          className={cn('shrink-0', step.status === 'done' ? 'text-success' : step.status === 'doing' ? 'text-primary' : 'text-muted-foreground')}
           onClick={() => update.mutate({ id: step.id, patch: { status: NEXT_STATUS[step.status] } })}
         >
           <Icon className="size-5" />

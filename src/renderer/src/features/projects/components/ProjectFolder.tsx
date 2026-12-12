@@ -135,7 +135,7 @@ export function useProjectFolder(projectId: string): {
           <div
             className={cn(
               'flex min-w-0 max-w-full items-center gap-1.5 self-start rounded-full border bg-background py-0.5 pr-0.5 pl-2',
-              draft.write && !unusable && 'border-orange-300 dark:border-orange-800',
+              draft.write && !unusable && 'border-warning/50',
               unusable && 'border-dashed'
             )}
             data-testid="project-folder"
@@ -160,7 +160,7 @@ export function useProjectFolder(projectId: string): {
                 </Button>
               </>
             ) : (
-              <label className={cn('flex shrink-0 items-center gap-1', draft.write && 'text-orange-700 dark:text-orange-300')}>
+              <label className={cn('flex shrink-0 items-center gap-1', draft.write && 'text-warning')}>
                 <input
                   type="checkbox"
                   checked={draft.write}
