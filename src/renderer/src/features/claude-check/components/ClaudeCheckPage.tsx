@@ -52,7 +52,7 @@ export function ClaudeCheckPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className={`flex items-center gap-2 font-medium ${ok ? 'text-green-600' : 'text-destructive'}`}>
+              <div className={`flex items-center gap-2 font-medium ${ok ? 'text-success' : 'text-destructive'}`}>
                 {ok ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
                 {t(`state.${status.state}`)}
               </div>

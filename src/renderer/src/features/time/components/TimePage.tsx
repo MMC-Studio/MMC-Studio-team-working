@@ -66,7 +66,7 @@ function PomodoroCard() {
           className={cn(
             'font-mono text-4xl tabular-nums',
             pomodoro.phase === 'focus' && 'text-primary',
-            pomodoro.phase === 'break' && 'text-green-600'
+            pomodoro.phase === 'break' && 'text-success'
           )}
           data-testid="pomodoro-clock"
         >

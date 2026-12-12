@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MEMORY_CATEGORIES, type MemoryCategory } from '@shared/schemas'
 import type { MemorySuggestion } from '@shared/types'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { Select, Textarea } from '@renderer/components/ui/input'
 import { cn } from '@renderer/lib/utils'
@@ -12,10 +13,10 @@ import { useMemory } from '../store'
 /** Số đề xuất hiện sẵn; còn lại nằm sau "Xem thêm". */
 export const SUGGESTIONS_SHOWN = 5
 
-const ACTION_STYLE: Record<MemorySuggestion['action'], string> = {
-  add: 'bg-green-500/15 text-green-700 dark:text-green-400',
-  update: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
-  delete: 'bg-destructive/15 text-destructive'
+const ACTION_BADGE: Record<MemorySuggestion['action'], 'success' | 'accent' | 'destructive'> = {
+  add: 'success',
+  update: 'accent',
+  delete: 'destructive'
 }
 
 /** Ô sửa đầy đủ khi mở một đề xuất. Ô chữ tự giãn theo nội dung (không có thanh cuộn nhỏ bên trong). */
@@ -135,9 +136,7 @@ function SuggestionRow({
           data-testid="suggestion-row"
         >
           {suggestion.action !== 'add' && (
-            <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium', ACTION_STYLE[suggestion.action])}>
-              {t(`suggestions.${suggestion.action}`)}
-            </span>
+            <Badge variant={ACTION_BADGE[suggestion.action]}>{t(`suggestions.${suggestion.action}`)}</Badge>
           )}
           <span
             className={cn('min-w-0 flex-1 truncate', suggestion.action === 'delete' && 'line-through')}

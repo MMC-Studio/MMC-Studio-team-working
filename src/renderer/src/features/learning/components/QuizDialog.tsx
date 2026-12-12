@@ -138,7 +138,7 @@ export function QuizDialog({ topic, context, pathId, stepId, onClose }: Props) {
               {questions.map((q, i) => {
                 const r = results?.[i]
                 return (
-                  <li key={i} className={cn('space-y-2 rounded-md border p-3', r && (r.correct ? 'border-green-500/50' : 'border-destructive/50'))} data-testid="quiz-question">
+                  <li key={i} className={cn('space-y-2 rounded-md border p-3', r && (r.correct ? 'border-success/50' : 'border-destructive/50'))} data-testid="quiz-question">
                     <p className="text-sm font-medium">
                       {i + 1}. {q.q}
                     </p>
@@ -168,7 +168,7 @@ export function QuizDialog({ topic, context, pathId, stepId, onClose }: Props) {
                     )}
                     {r && (
                       <div className="space-y-1 text-xs">
-                        <span className={cn('flex items-center gap-1 font-medium', r.correct ? 'text-green-600' : 'text-destructive')}>
+                        <span className={cn('flex items-center gap-1 font-medium', r.correct ? 'text-success' : 'text-destructive')}>
                           {r.correct ? <Check className="size-3.5" /> : <X className="size-3.5" />}
                           {r.correct ? t('quiz.correct') : t('quiz.wrong')}
                         </span>
