@@ -16,6 +16,7 @@ export type TeamDataKind = (typeof TEAM_DATA_KINDS)[number]
  * - `not_ready`: app đang khởi động, main chưa nhận lần `account:set` đầu tiên nên chưa biết tài khoản.
  * - `not_signed_in`: renderer đã báo — chưa đăng nhập hoặc đã đăng xuất.
  * - `busy`: đã có `TEAM_DATA_MAX_PENDING` yêu cầu đang chờ.
+ * - `team_changed`: người dùng đổi team đang chọn trong lúc truy vấn → bỏ kết quả của team cũ (hỏi lại là được).
  */
 export const TEAM_DATA_ERRORS = [
   'not_ready',
@@ -24,6 +25,7 @@ export const TEAM_DATA_ERRORS = [
   'renderer_unavailable',
   'timeout',
   'account_changed',
+  'team_changed',
   'not_allowed',
   'network_error',
   'invalid_response',
@@ -97,13 +99,16 @@ export const teamMemberSchema = z.object({ id: z.uuid(), name: z.string(), role:
 export const teamSummarySchema = z
   .object({
     teamName: z.string(),
-    members: z.array(teamMemberSchema),
+    members: z.array(teamMemberSchema).max(TEAM_DATA_LIMIT_MAX),
     totalTasks: count,
     doneTasks: count,
     overdueTasks: count,
     /** Tổng giờ ước lượng của task chưa xong. */
     openEstimateHours: hours,
-    /** Số task mở có ước lượng vượt `TEAM_DATA_SCAN_TASKS_MAX` → `openEstimateHours` chỉ tính phần đã đọc. */
+    /**
+     * Số task mở có ước lượng vượt `TEAM_DATA_SCAN_TASKS_MAX` → `openEstimateHours` chỉ tính phần đã đọc;
+     * HOẶC team có hơn `TEAM_DATA_LIMIT_MAX` thành viên → `members` chỉ có 100 người đầu.
+     */
     truncated: z.boolean()
   })
   .strict()
