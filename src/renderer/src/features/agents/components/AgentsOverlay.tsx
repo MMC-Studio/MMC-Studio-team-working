@@ -91,9 +91,9 @@ export function AgentsOverlay() {
               key={n.key}
               role="status"
               data-testid={`agent-notice-${n.kind}`}
-              className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-lg border border-orange-500/40 bg-card px-3 py-2 text-xs shadow-lg"
+              className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-lg border border-warning/40 bg-card px-3 py-2 text-xs shadow-lg"
             >
-              <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-orange-600" />
+              <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />
               <span>
                 {n.kind === 'rate_limited'
                   ? t('notice.rateLimited', { name: n.clientName, time: hhmm(n.at), minutes: Math.ceil(n.retryAfterSec / 60) })

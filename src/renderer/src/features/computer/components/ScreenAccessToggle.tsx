@@ -19,7 +19,7 @@ export function ScreenAccessToggle() {
       title={label}
       aria-label={label}
       aria-pressed={on}
-      className={cn(on && 'bg-orange-500/15 text-orange-700 hover:bg-orange-500/25 dark:text-orange-300')}
+      className={cn(on && 'bg-warning/15 text-warning hover:bg-warning/25')}
       onClick={() => void setScreenAccess(!on)}
       data-testid="screen-access-toggle"
     >
