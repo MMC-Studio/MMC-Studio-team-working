@@ -1,5 +1,6 @@
 import { SCHEDULE_APP_TOOLS, SCHEDULE_MAX_TURNS, type Schedule, type ScheduleGrants } from '@shared/schedules'
 import type { ScheduledTurn, TurnOutcome } from '../services/chatService'
+import type { TelegramRestriction } from '../connectors/telegram/service'
 import type { ToolSet } from '../tools/registry'
 import { DeferredService, PROPOSE_TOOL, READ_PROPOSED_TOOL, type RunContext } from './deferred'
 import type { Revision, RunHandle } from './scheduler'
@@ -55,6 +56,8 @@ export type RunnerDeps = {
   /** Giới hạn tool của app cho cuộc này trong lúc chạy (null = bỏ giới hạn). */
   restrictTools(conversationId: string, names: readonly string[] | null): void
   restrictGmail(conversationId: string, accountIds: readonly string[] | null): void
+  /** Chat Telegram lịch được đọc trong lúc chạy (null = không giới hạn thêm — lịch cũ / bỏ giới hạn). */
+  restrictTelegram(conversationId: string, restrict: TelegramRestriction | null): void
   /** Thẻ hoãn duyệt: bắt đầu / kết thúc lần chạy (tool đề xuất file + nháp hoãn chỉ có trong lúc chạy). */
   beginDeferred(conversationId: string, ctx: RunContext): void
   endDeferred(conversationId: string): void
@@ -93,10 +96,12 @@ export function startScheduledRun(s: Schedule, owner: string, deps: RunnerDeps, 
   // Chặn ở registry TRƯỚC khi CLI khởi động (kể cả tool không nằm trong `names`).
   deps.restrictTools(conversationId, names)
   deps.restrictGmail(conversationId, g.gmailAccounts)
+  deps.restrictTelegram(conversationId, g.telegram && g.telegramChats ? { scheduleId: s.id, chatIds: g.telegramChats } : null)
   deps.beginDeferred(conversationId, { owner, scheduleId: s.id, runId, folder: g.folder, folderWrite, drafts: g.drafts })
   const release = (): void => {
     deps.restrictTools(conversationId, null)
     deps.restrictGmail(conversationId, null)
+    deps.restrictTelegram(conversationId, null)
     deps.endDeferred(conversationId)
   }
   let started: { requestId: string; done: Promise<TurnOutcome> }

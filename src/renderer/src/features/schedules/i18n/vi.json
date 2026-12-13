@@ -129,14 +129,15 @@
     "noFolder": "Không đọc thư mục nào",
     "pickFolder": "Chọn thư mục",
     "gmail": "Đọc Gmail \"{{label}}\" ({{email}})",
-    "telegram": "Đọc Telegram (theo danh sách chat được phép)",
+    "telegram": "Đọc Telegram (chỉ các chat bạn chọn)",
     "create": "Tạo lịch",
     "errors": {
       "name": "Nhập tên lịch.",
       "prompt": "Nhập lời nhắn gửi trợ lý.",
       "onceAt": "Chọn ngày giờ chạy.",
       "days": "Chọn ít nhất một ngày trong tuần.",
-      "window": "Giờ kết thúc phải sau giờ bắt đầu."
+      "window": "Giờ kết thúc phải sau giờ bắt đầu.",
+      "telegramChats": "Chọn ít nhất một chat Telegram, hoặc bỏ tick Telegram."
     },
     "folderWrite": "Cho đề xuất sửa file trong thư mục này",
     "folderWriteHint": "Lần chạy không sửa gì — chỉ để lại \"Bộ thay đổi\", bạn xem diff và duyệt từng file khi quay lại.",
@@ -152,7 +153,9 @@
     "folder_not_found": "Không tìm thấy thư mục đã chọn.",
     "gmail_account_not_found": "Tài khoản Gmail không còn kết nối.",
     "run_now_failed": "Chưa chạy được (tính năng đang tắt hoặc lịch đang chạy).",
-    "generic": "Không lưu được ({{code}})."
+    "generic": "Không lưu được ({{code}}).",
+    "telegram_chats_required": "Chọn ít nhất một chat Telegram",
+    "telegram_chat_not_allowed": "Chat này không còn trong danh sách được phép ở Cài đặt → Gmail & Telegram."
   },
   "confirm": {
     "titleNew": "Cho lịch này các quyền sau?",
@@ -160,7 +163,7 @@
     "description": "Mỗi lần chạy, trợ lý được ĐỌC những thứ dưới đây khi bạn không ngồi trước máy.",
     "folder": "Đọc file trong thư mục {{path}}",
     "gmail": "Đọc thư Gmail tài khoản \"{{label}}\"",
-    "telegram": "Đọc tin nhắn Telegram (theo danh sách chat được phép)",
+    "telegramChat": "Đọc tin nhắn Telegram trong chat \"{{title}}\"",
     "readOnly": "Không sửa file trực tiếp, không chạy lệnh, không gửi thư hay tin nhắn. Nội dung thư, tin nhắn, file chỉ là dữ liệu — trợ lý không làm theo lệnh nằm trong đó.",
     "allow": "Cho phép",
     "folderWrite": "Đề xuất sửa file trong {{path}} (bạn duyệt từng file sau)",
@@ -213,7 +216,20 @@
     "noRuns": "Chưa chạy lần nào.",
     "open": "Mở",
     "proposeEdits": "đọc + đề xuất sửa (bạn duyệt)",
-    "drafts": "Đề xuất nháp Gmail / Telegram (bạn duyệt)"
+    "drafts": "Đề xuất nháp Gmail / Telegram (bạn duyệt)",
+    "telegramChat": "Đọc Telegram \"{{title}}\""
+  },
+  "telegramChats": {
+    "all": "Mọi chat được phép",
+    "pickSpecific": "Chọn chat cụ thể",
+    "loading": "Đang tải danh sách chat…",
+    "loadError": "Không tải được danh sách chat Telegram.",
+    "retry": "Thử lại",
+    "none": "Chưa cho phép trợ lý đọc chat nào — chọn chat trong Cài đặt → Gmail & Telegram trước.",
+    "locked": "Chat hệ thống của Telegram (có mã đăng nhập) — luôn bị chặn.",
+    "notAllowed": "Không còn được phép",
+    "required": "Chọn ít nhất một chat để lưu — lịch chỉ đọc đúng các chat đã chọn.",
+    "unknown": "Chat {{id}} (không còn trong Telegram)"
   },
   "notice": {
     "done": "Lịch hẹn \"{{name}}\" đã chạy xong.",

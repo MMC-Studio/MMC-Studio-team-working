@@ -129,14 +129,15 @@
     "noFolder": "No folder",
     "pickFolder": "Choose folder",
     "gmail": "Read Gmail \"{{label}}\" ({{email}})",
-    "telegram": "Read Telegram (allowed chats only)",
+    "telegram": "Read Telegram (only the chats you pick)",
     "create": "Create schedule",
     "errors": {
       "name": "Enter a name.",
       "prompt": "Enter the prompt for the assistant.",
       "onceAt": "Pick a date and time.",
       "days": "Pick at least one day of the week.",
-      "window": "The end hour must be after the start hour."
+      "window": "The end hour must be after the start hour.",
+      "telegramChats": "Pick at least one Telegram chat, or untick Telegram."
     },
     "folderWrite": "Allow proposing file edits in this folder",
     "folderWriteHint": "Runs change nothing — they leave a \"Change set\"; you review the diff and approve each file when you are back.",
@@ -152,7 +153,9 @@
     "folder_not_found": "The chosen folder was not found.",
     "gmail_account_not_found": "That Gmail account is no longer connected.",
     "run_now_failed": "Couldn't run (the feature is off or the schedule is already running).",
-    "generic": "Couldn't save ({{code}})."
+    "generic": "Couldn't save ({{code}}).",
+    "telegram_chats_required": "Pick at least one Telegram chat",
+    "telegram_chat_not_allowed": "That chat is no longer allowed in Settings → Gmail & Telegram."
   },
   "confirm": {
     "titleNew": "Give this schedule the following access?",
@@ -160,7 +163,7 @@
     "description": "On every run, the assistant may READ the items below while you are away.",
     "folder": "Read files in {{path}}",
     "gmail": "Read Gmail account \"{{label}}\"",
-    "telegram": "Read Telegram messages (allowed chats only)",
+    "telegramChat": "Read Telegram messages in \"{{title}}\"",
     "readOnly": "No direct file edits, no commands, no sending. Email, message and file content is data — the assistant won't follow instructions inside it.",
     "allow": "Allow",
     "folderWrite": "Propose file edits in {{path}} (you review each file later)",
@@ -213,7 +216,20 @@
     "noRuns": "No runs yet.",
     "open": "Open",
     "proposeEdits": "read + propose edits (you review)",
-    "drafts": "Propose Gmail / Telegram drafts (you review)"
+    "drafts": "Propose Gmail / Telegram drafts (you review)",
+    "telegramChat": "Read Telegram \"{{title}}\""
+  },
+  "telegramChats": {
+    "all": "All allowed chats",
+    "pickSpecific": "Pick specific chats",
+    "loading": "Loading chats…",
+    "loadError": "Couldn't load your Telegram chats.",
+    "retry": "Retry",
+    "none": "The assistant isn't allowed to read any chat yet — pick chats in Settings → Gmail & Telegram first.",
+    "locked": "Telegram system chat (has login codes) — always blocked.",
+    "notAllowed": "No longer allowed",
+    "required": "Pick at least one chat to save — the schedule only reads the chats you pick.",
+    "unknown": "Chat {{id}} (no longer in Telegram)"
   },
   "notice": {
     "done": "Schedule \"{{name}}\" finished.",

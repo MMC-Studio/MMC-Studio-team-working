@@ -26,7 +26,7 @@ export function createSchedules(env: BootEnv, deps: SchedulesDeps, late: LateRef
   const { db, getOwner, conversations, settings, sync, recordAction, accountScope } = deps.core
   const { tools } = deps.approvals
   const { killSwitch } = deps.computer
-  const { gmailRestrict, getGmailSettings, gmail, telegram } = deps.connectors
+  const { gmailRestrict, telegramRestrict, getGmailSettings, gmail, telegram } = deps.connectors
   const { getProvider } = deps.content
   const { fakeClock, now, getSchedulesSettings, setSchedulesSettings, scheduleRepo } = deps.commands
   const { chat } = deps.chat
@@ -85,6 +85,10 @@ export function createSchedules(env: BootEnv, deps: SchedulesDeps, late: LateRef
             if (ids) gmailRestrict.set(conversationId, ids)
             else gmailRestrict.delete(conversationId)
           },
+          restrictTelegram: (conversationId, r) => {
+            if (r) telegramRestrict.set(conversationId, r)
+            else telegramRestrict.delete(conversationId)
+          },
           beginDeferred: (conversationId, ctx) => deferred.begin(conversationId, ctx),
           endDeferred: (conversationId) => deferred.end(conversationId),
           now
@@ -110,7 +114,8 @@ export function createSchedules(env: BootEnv, deps: SchedulesDeps, late: LateRef
     scheduler,
     now,
     isDirectory,
-    gmailAccounts: () => getGmailSettings().accounts.map((a) => ({ id: a.id, label: a.label }))
+    gmailAccounts: () => getGmailSettings().accounts.map((a) => ({ id: a.id, label: a.label })),
+    telegramChats: () => telegram.cachedChats()
   })
   late.scheduleService = scheduleService
   // Thẻ hoãn duyệt (7b): đề xuất sửa file / nháp của lần chạy theo lịch — người dùng duyệt sau, lưu DB, hết hạn 7 ngày.

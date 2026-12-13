@@ -1,3 +1,4 @@
+import type { TelegramChatInfo } from '@shared/connectors'
 import {
   HOURLY_STEPS,
   NO_GRANTS,
@@ -130,9 +131,10 @@ export function formFromSchedule(s: Schedule, now: number): ScheduleForm {
 }
 
 /** Ô nhập → dữ liệu lưu; thiếu / sai → mã lỗi (i18n `form.errors.<mã>`). */
-export function formToInput(f: ScheduleForm): ScheduleInput | { error: 'name' | 'prompt' | 'onceAt' | 'days' | 'window' } {
+export function formToInput(f: ScheduleForm): ScheduleInput | { error: 'name' | 'prompt' | 'onceAt' | 'days' | 'window' | 'telegramChats' } {
   if (!f.name.trim()) return { error: 'name' }
   if (!f.prompt.trim()) return { error: 'prompt' }
+  if (telegramChatsMissing(f.grants)) return { error: 'telegramChats' }
   let recurrence: Recurrence
   switch (f.kind) {
     case 'once': {
@@ -187,4 +189,34 @@ export function noticeText(e: ScheduleNoticeEvent, t: T): string {
     case 'dailyLimit':
       return t('notice.dailyLimit')
   }
+}
+
+/** Bật Telegram mà chưa chọn chat nào → chặn nút Lưu (lịch cũ `null` = mọi chat, vẫn lưu được). */
+export const telegramChatsMissing = (g: ScheduleGrants): boolean => g.telegram && g.telegramChats !== null && g.telegramChats.length === 0
+
+/** Bật / tắt Telegram trong form: bật → phải chọn chat (danh sách rỗng); tắt → bỏ danh sách. */
+export const withTelegram = (g: ScheduleGrants, on: boolean): ScheduleGrants => ({ ...g, telegram: on, telegramChats: on ? [] : null })
+
+type ChatLike = Pick<TelegramChatInfo, 'id' | 'title' | 'allowed' | 'locked'>
+/** Một dòng chat của lịch: `title` null = không còn trong Telegram; `allowed` null = chưa tải danh sách (chưa biết). */
+export type ScheduleChatRow = { id: string; title: string | null; allowed: boolean | null; locked: boolean }
+
+/**
+ * Dòng trong ô chọn chat: chat được phép + chat bị khoá (không tick được) + chat đã chọn mà nay không còn được phép /
+ * không còn trong Telegram (chỉ bỏ tick được). Chat khác (bị chặn, chưa chọn) không hiện.
+ */
+export function pickerChats(chats: readonly ChatLike[], selected: readonly string[]): ScheduleChatRow[] {
+  const rows: ScheduleChatRow[] = chats
+    .filter((c) => c.allowed || c.locked || selected.includes(c.id))
+    .map((c) => ({ id: c.id, title: c.title, allowed: c.allowed, locked: c.locked }))
+  const missing = selected.filter((id) => !chats.some((c) => c.id === id))
+  return [...rows, ...missing.map((id) => ({ id, title: null, allowed: false, locked: false }))]
+}
+
+/** Chat của lịch cho trang chi tiết (giữ thứ tự lịch); chưa tải danh sách chat → chưa biết còn được phép không. */
+export function scheduleChatRows(selected: readonly string[], chats: readonly ChatLike[] | null): ScheduleChatRow[] {
+  return selected.map((id) => {
+    const c = chats?.find((x) => x.id === id)
+    return { id, title: c?.title ?? null, allowed: chats ? !!c?.allowed : null, locked: !!c?.locked }
+  })
 }

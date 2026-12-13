@@ -13,6 +13,7 @@ import { APP_EXE_NAMES, type AppProgram, type AppStatus } from '@shared/commands
 import { stripExpressTags } from '@shared/expressive'
 import { IPC } from '@shared/ipc'
 import { DEFAULT_UPDATE_SETTINGS, updateSettingsSchema, type UpdateSettings, idSchema } from '@shared/schemas'
+import type { ScheduleGrants } from '@shared/schedules'
 import { completeText } from '../ai/AIProvider'
 import { loadSkill } from '../ai/skills'
 import { agentHttpServer } from '../agents/httpServer'
@@ -432,7 +433,13 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
             advanceClock(ms)
             scheduler.resume()
           },
-          hotkey: () => killSwitch.trigger()
+          hotkey: () => killSwitch.trigger(),
+          legacyTelegram: (id) => {
+            const grants: Partial<ScheduleGrants> | undefined = scheduleRepo.get(id)?.grants
+            if (!grants) return
+            delete grants.telegramChats
+            scheduleRepo.setGrants(id, grants as ScheduleGrants)
+          }
         }
       : undefined
   })

@@ -42,6 +42,7 @@ export const INTEGRATIONS_IPC = {
   schedulesTestAdvance: 'schedules:testAdvance',
   schedulesTestResume: 'schedules:testResume',
   schedulesTestHotkey: 'schedules:testHotkey',
+  schedulesTestLegacyTelegram: 'schedules:testLegacyTelegram',
   voiceStatus: 'voice:status',
   voiceSetSettings: 'voice:setSettings',
   voiceInstall: 'voice:install',

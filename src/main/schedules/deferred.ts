@@ -519,6 +519,15 @@ export class DeferredService {
       this.save(r.row, payload)
       return this.result(id)
     }
+    // C1.2: người dùng đã bớt chat khỏi danh sách của lịch sau lần chạy → thẻ nháp cho chat đó không còn được lưu.
+    // (Tắt hẳn Telegram / lịch cũ "mọi chat": giữ như trước — thu hồi Telegram ở Quyền & riêng tư tự đóng thẻ.)
+    const chats = grants.telegram ? grants.telegramChats : null
+    if (payload.draft.service === 'telegram' && chats && !(payload.chatId && chats.includes(payload.chatId))) {
+      payload.draft.error = 'telegram_chat_not_allowed'
+      this.write(r.row, { kind: 'draft', target, decision: 'blocked', detail: 'deferred: telegram_chat_not_allowed' })
+      this.save(r.row, payload)
+      return this.result(id)
+    }
     const text = body?.trim() ? body : payload.draft.body
     try {
       await this.deps.createDraft(payload, text)

@@ -100,6 +100,8 @@ export interface IntegrationsApi {
       advance(ms: number): Promise<void>
       sleep(ms: number): Promise<void>
       hotkey(): Promise<void>
+      /** Giả lịch tạo trước C1.2: bỏ `telegramChats` khỏi quyền đã lưu (đọc lại thành null = mọi chat). */
+      legacyTelegram(id: string): Promise<void>
     }
   }
   /** Kho plugin online: chỉ skill bằng chữ, cài theo commit SHA, không tự cập nhật. */

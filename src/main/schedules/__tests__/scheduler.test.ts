@@ -112,7 +112,8 @@ describe('Scheduler', () => {
       scheduler,
       now: () => clock,
       isDirectory: (p) => folders.has(p),
-      gmailAccounts: () => [{ id: 'acc1', label: 'Trường' }]
+      gmailAccounts: () => [{ id: 'acc1', label: 'Trường' }],
+      telegramChats: () => null
     })
     scheduler.start()
   })
@@ -433,9 +434,15 @@ describe('ScheduleService — quyền và giới hạn', () => {
   let service: ScheduleService
   let repo: ScheduleRepository
   const folders = new Set(['C:\\a', 'C:\\b'])
+  let tgChats: { id: string; title: string; allowed: boolean }[] | null = null
   const scheduler = { forget: vi.fn(), tick: vi.fn() }
 
   beforeEach(() => {
+    tgChats = [
+      { id: '1001', title: 'Nhóm team', allowed: true },
+      { id: '1002', title: 'Lan', allowed: true },
+      { id: '1003', title: 'Ngân hàng', allowed: false }
+    ]
     handle = openDatabase(':memory:', migrations)
     owner = 'u1'
     repo = new ScheduleRepository(handle.db, () => owner)
@@ -447,29 +454,30 @@ describe('ScheduleService — quyền và giới hạn', () => {
       gmailAccounts: () => [
         { id: 'acc1', label: 'Trường' },
         { id: 'acc2', label: 'Cá nhân' }
-      ]
+      ],
+      telegramChats: () => tgChats
     })
   })
   afterEach(() => handle.close())
 
   it('tạo lịch có quyền → phải xác nhận trước; không quyền → lưu thẳng', () => {
     expect(service.save({ input: input(), confirmed: false }).status).toBe('saved')
-    const r = service.save({ input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: true, folderWrite: false, drafts: false } }), confirmed: false })
+    const r = service.save({ input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: true, telegramChats: ['1001'], folderWrite: false, drafts: false } }), confirmed: false })
     expect(r).toEqual({
       status: 'confirm',
-      added: [{ kind: 'folder', path: 'C:\\a' }, { kind: 'gmail', accountId: 'acc1', label: 'Trường' }, { kind: 'telegram' }]
+      added: [{ kind: 'folder', path: 'C:\\a' }, { kind: 'gmail', accountId: 'acc1', label: 'Trường' }, { kind: 'telegramChat', chatId: '1001', title: 'Nhóm team' }]
     })
     expect(repo.list()).toHaveLength(1)
   })
 
   it('sửa lịch: THÊM quyền phải xác nhận lại, BỚT quyền lưu thẳng', () => {
-    const created = service.save({ input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: false, folderWrite: false, drafts: false } }), confirmed: true })
+    const created = service.save({ input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: false, telegramChats: null, folderWrite: false, drafts: false } }), confirmed: true })
     if (created.status !== 'saved') throw new Error()
     const id = created.schedule.id
-    const more = service.save({ id, input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1', 'acc2'], telegram: true, folderWrite: false, drafts: false } }), confirmed: false })
-    expect(more).toEqual({ status: 'confirm', added: [{ kind: 'gmail', accountId: 'acc2', label: 'Cá nhân' }, { kind: 'telegram' }] })
+    const more = service.save({ id, input: input({ grants: { folder: 'C:\\a', gmailAccounts: ['acc1', 'acc2'], telegram: true, telegramChats: ['1001'], folderWrite: false, drafts: false } }), confirmed: false })
+    expect(more).toEqual({ status: 'confirm', added: [{ kind: 'gmail', accountId: 'acc2', label: 'Cá nhân' }, { kind: 'telegramChat', chatId: '1001', title: 'Nhóm team' }] })
     expect(repo.get(id)?.grants.gmailAccounts).toEqual(['acc1'])
-    const other = service.save({ id, input: input({ grants: { folder: 'C:\\b', gmailAccounts: ['acc1'], telegram: false, folderWrite: false, drafts: false } }), confirmed: false })
+    const other = service.save({ id, input: input({ grants: { folder: 'C:\\b', gmailAccounts: ['acc1'], telegram: false, telegramChats: null, folderWrite: false, drafts: false } }), confirmed: false })
     expect(other).toMatchObject({ status: 'confirm', added: [{ kind: 'folder', path: 'C:\\b' }] })
     const less = service.save({ id, input: input(), confirmed: false })
     expect(less.status).toBe('saved')
@@ -477,7 +485,7 @@ describe('ScheduleService — quyền và giới hạn', () => {
   })
 
   it('sửa MỖI lời nhắn / giờ → giữ nguyên mọi quyền (cả đề xuất sửa + soạn nháp), không hỏi xác nhận lại', () => {
-    const full = { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: true, folderWrite: true, drafts: true }
+    const full = { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: true, telegramChats: ['1001'], folderWrite: true, drafts: true }
     const created = service.save({ input: input({ grants: full }), confirmed: true })
     if (created.status !== 'saved') throw new Error()
     const r = service.save({ id: created.schedule.id, input: input({ grants: full, prompt: 'Lời nhắn mới', recurrence: { kind: 'daily', time: '09:30' } }), confirmed: false })
@@ -488,6 +496,66 @@ describe('ScheduleService — quyền và giới hạn', () => {
     expect(service.save({ id: created.schedule.id, input: input({ grants: full }), confirmed: false })).toEqual({
       status: 'confirm',
       added: [{ kind: 'folderWrite', path: 'C:\\a' }]
+    })
+  })
+
+  describe('chat Telegram (C1.2)', () => {
+    const tg = (telegramChats: string[] | null, telegram = true) => ({ ...NO_GRANTS, telegram, telegramChats })
+    /** Lịch tạo trước C1.2: grants trong DB không có `telegramChats`. */
+    const legacy = (): string => {
+      const s = repo.create(input(), 'user', null)
+      repo.setGrants(s.id, { folder: null, gmailAccounts: [], telegram: true, folderWrite: false, drafts: false } as never)
+      expect(repo.get(s.id)?.grants.telegramChats).toBeNull()
+      return s.id
+    }
+
+    it('lịch mới bật Telegram mà không có danh sách → telegram_chats_required', () => {
+      expect(() => service.save({ input: input({ grants: tg(null) }), confirmed: true })).toThrow('telegram_chats_required')
+    })
+
+    it('lịch cũ (null) giữ nguyên null → lưu được, không hỏi; chuyển sang danh sách là bớt quyền → không hỏi', () => {
+      const id = legacy()
+      expect(service.save({ id, input: input({ name: 'Tên mới', grants: tg(null) }), confirmed: false }).status).toBe('saved')
+      expect(service.save({ id, input: input({ grants: tg(['1001']) }), confirmed: false }).status).toBe('saved')
+      expect(repo.get(id)?.grants.telegramChats).toEqual(['1001'])
+    })
+
+    it('lịch cũ tắt Telegram rồi bật lại → phải chọn danh sách', () => {
+      const id = legacy()
+      expect(service.save({ id, input: input({ grants: tg(null, false) }), confirmed: false }).status).toBe('saved')
+      expect(repo.get(id)?.grants.telegramChats).toBeNull()
+      expect(() => service.save({ id, input: input({ grants: tg(null) }), confirmed: true })).toThrow('telegram_chats_required')
+    })
+
+    it('thêm chat → hỏi từng chat mới (kèm tên); bớt chat → lưu thẳng', () => {
+      const created = service.save({ input: input({ grants: tg(['1001']) }), confirmed: true })
+      if (created.status !== 'saved') throw new Error()
+      const id = created.schedule.id
+      expect(service.save({ id, input: input({ grants: tg(['1001', '1002']) }), confirmed: false })).toEqual({
+        status: 'confirm',
+        added: [{ kind: 'telegramChat', chatId: '1002', title: 'Lan' }]
+      })
+      expect(service.save({ id, input: input({ grants: tg(['1001', '1002']) }), confirmed: true }).status).toBe('saved')
+      expect(service.save({ id, input: input({ grants: tg(['1002']) }), confirmed: false }).status).toBe('saved')
+      expect(repo.get(id)?.grants.telegramChats).toEqual(['1002'])
+    })
+
+    it('chat MỚI không còn được phép → chặn; chat CÓ SẴN bị gỡ quyền sau đó → vẫn lưu được (vd. sửa tên)', () => {
+      expect(() => service.save({ input: input({ grants: tg(['1003']) }), confirmed: true })).toThrow('telegram_chat_not_allowed')
+      expect(() => service.save({ input: input({ grants: tg(['9999']) }), confirmed: true })).toThrow('telegram_chat_not_allowed')
+      const created = service.save({ input: input({ grants: tg(['1001']) }), confirmed: true })
+      if (created.status !== 'saved') throw new Error()
+      tgChats = tgChats!.map((c) => ({ ...c, allowed: c.id !== '1001' }))
+      const r = service.save({ id: created.schedule.id, input: input({ name: 'Đổi tên', grants: tg(['1001']) }), confirmed: false })
+      expect(r.status).toBe('saved')
+    })
+
+    it('cache chat trống (chưa tải lần nào) → KHÔNG chặn; hỏi xác nhận với id làm tên', () => {
+      tgChats = null
+      expect(service.save({ input: input({ grants: tg(['1003']) }), confirmed: false })).toEqual({
+        status: 'confirm',
+        added: [{ kind: 'telegramChat', chatId: '1003', title: '1003' }]
+      })
     })
   })
 

@@ -228,6 +228,12 @@ export class FakeChatProvider implements AIProvider {
           const r = await this.callTool('gmail_draft', { to: [m[1]], subject: 'Báo cáo tuần', body: 'Nội dung nháp từ lịch hẹn' }, conversationId)
           results.push(`${r.isError ? 'LỖI' : 'OK'} nháp ${m[1]}: ${r.content.map((c) => (c.type === 'text' ? c.text : '')).join('')}`)
         }
+        // FAKE_TOOL:<tên> <json> — gọi một tool app lượt chạy được cấp (vd telegram_chats), in kết quả.
+        for (const m of userPrompt.matchAll(/FAKE_TOOL:([a-z_]+)\s+(\{[^\n]*\})/g)) {
+          if (!req.appTools?.names.includes(m[1])) continue
+          const r = await this.callTool(m[1], JSON.parse(m[2]), conversationId)
+          results.push(`${r.isError ? 'LỖI TOOL' : 'KẾT QUẢ TOOL'}: ${r.content.map((c) => (c.type === 'text' ? c.text : '')).join('')}`)
+        }
       }
       const done = results.length ? ` [${results.join(' | ')}]` : ''
       const reply = `Mizuki (giả lập) chạy lịch "${scheduled[1]}": ${userPrompt.split('\n')[0].slice(0, 80)}${done} [cli tools: ${req.tools?.join(',') || '-'} | app tools: ${

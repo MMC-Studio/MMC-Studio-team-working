@@ -17,7 +17,7 @@ import { gmailTokenFileName, GoogleGmailBackend } from '../connectors/gmail/goog
 import { GmailService } from '../connectors/gmail/service'
 import { FakeTelegramBackend } from '../connectors/telegram/fake'
 import { GramJsBackend } from '../connectors/telegram/gramjs'
-import { TelegramService } from '../connectors/telegram/service'
+import { TelegramService, type TelegramRestriction } from '../connectors/telegram/service'
 import { OAuthLoopback } from '../services/oauthLoopback'
 import { SecretStore } from '../services/secrets'
 import type { Approvals } from './approvals'
@@ -46,6 +46,8 @@ export function createConnectors(env: BootEnv, core: Core, approvalsPart: Approv
   const connectorLimiter = new RateLimiter(() => 60)
   // Lần chạy theo lịch hẹn: cuộc trò chuyện → tài khoản Gmail lịch được đọc (chỉ trong lúc chạy).
   const gmailRestrict = new Map<string, readonly string[]>()
+  // … và chat Telegram lịch được đọc (C1.2; lịch cũ không có mục → mọi chat được phép).
+  const telegramRestrict = new Map<string, TelegramRestriction>()
   const gmailOAuth = new OAuthLoopback()
   app.on('before-quit', () => {
     gmailOAuth.cancel()
@@ -102,12 +104,13 @@ export function createConnectors(env: BootEnv, core: Core, approvalsPart: Approv
     limiter: connectorLimiter,
     emit: (status) => getWindow()?.webContents.send(IPC.telegramStatusEvent, status),
     log,
-    deferDraft: (conversationId) => late.deferred.draftSink(conversationId)
+    deferDraft: (conversationId) => late.deferred.draftSink(conversationId),
+    restrictChats: (conversationId) => telegramRestrict.get(conversationId) ?? null
   })
   telegram.registerTools(tools)
   app.on('before-quit', () => void telegramBackend.cancelLogin())
 
-  return { draftApprovals, gmailRestrict, getGmailSettings, gmail, telegram }
+  return { draftApprovals, gmailRestrict, telegramRestrict, getGmailSettings, gmail, telegram }
 }
 
 export type Connectors = ReturnType<typeof createConnectors>

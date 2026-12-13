@@ -5,7 +5,7 @@ import type { Conversation } from '@shared/types'
 import { buildSidebar } from '@renderer/features/chat/sidebarTree'
 import { buildPalette } from '@renderer/features/chat/search/paletteResults'
 import vi from '../i18n/vi.json'
-import { emptyForm, formFromSchedule, formToInput, nextRunText, noticeText, recurrenceText, runText, scheduleState } from '../view'
+import { emptyForm, formFromSchedule, formToInput, nextRunText, noticeText, pickerChats, recurrenceText, runText, scheduleChatRows, scheduleState, telegramChatsMissing, withTelegram } from '../view'
 
 let t: (k: string, o?: Record<string, unknown>) => string
 beforeAll(async () => {
@@ -111,13 +111,13 @@ describe('ô nhập ↔ dữ liệu lưu', () => {
   })
 
   it('sửa MỖI lời nhắn: quyền đề xuất sửa file + soạn nháp đi nguyên vẹn tới dữ liệu lưu', () => {
-    const grants = { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: false, folderWrite: true, drafts: true }
+    const grants = { folder: 'C:\\a', gmailAccounts: ['acc1'], telegram: false, telegramChats: null, folderWrite: true, drafts: true }
     const f = formFromSchedule(schedule({ grants }), at(2026, 11, 21))
     expect(formToInput({ ...f, prompt: 'Lời nhắn mới' })).toMatchObject({ prompt: 'Lời nhắn mới', grants })
   })
 
   it('sửa lịch: ô nhập lấy lại đúng giờ / quyền / model', () => {
-    const s = schedule({ recurrence: { kind: 'weekly', days: [1, 3], time: '17:30' }, model: 'cheap', grants: { folder: 'C:\\a', gmailAccounts: ['x'], telegram: true, folderWrite: false, drafts: false } })
+    const s = schedule({ recurrence: { kind: 'weekly', days: [1, 3], time: '17:30' }, model: 'cheap', grants: { folder: 'C:\\a', gmailAccounts: ['x'], telegram: true, telegramChats: ['1001'], folderWrite: false, drafts: false } })
     const f = formFromSchedule(s, at(2026, 11, 21))
     expect(f).toMatchObject({ kind: 'weekly', days: [1, 3], time: '17:30', model: 'cheap', grants: s.grants })
     expect(formToInput(f)).toMatchObject({ recurrence: { kind: 'weekly', days: [1, 3], time: '17:30' }, grants: s.grants })
@@ -155,5 +155,42 @@ describe('cuộc do lịch hẹn tạo', () => {
     expect(scheduled[0].items.map((i) => i.kind)).toEqual(expect.arrayContaining(['schedule', 'conversation']))
     const all = buildPalette({ tab: 'all', query: 'sang', conversations, artifacts: [], schedules: [schedule()] })
     expect(all[0].items.some((i) => i.kind === 'schedule')).toBe(true)
+  })
+})
+
+describe('chat Telegram của lịch (C1.2)', () => {
+  const chats = [
+    { id: '1001', title: 'Nhóm team', allowed: true, locked: false },
+    { id: '1002', title: 'Lan', allowed: false, locked: false },
+    { id: '1003', title: 'Ngân hàng', allowed: false, locked: false },
+    { id: '777000', title: 'Telegram', allowed: false, locked: true }
+  ]
+
+  it('bật Telegram mà chưa chọn chat → chặn lưu; lịch cũ (null) vẫn lưu được; tắt → bỏ danh sách', () => {
+    const f = { ...emptyForm(at(2026, 11, 21)), name: 'A', prompt: 'B' }
+    const on = withTelegram(f.grants, true)
+    expect(on.telegramChats).toEqual([])
+    expect(telegramChatsMissing(on)).toBe(true)
+    expect(formToInput({ ...f, grants: on })).toEqual({ error: 'telegramChats' })
+    expect(telegramChatsMissing({ ...on, telegramChats: null })).toBe(false)
+    expect(telegramChatsMissing({ ...on, telegramChats: ['1001'] })).toBe(false)
+    expect(withTelegram({ ...on, telegramChats: ['1001'] }, false)).toMatchObject({ telegram: false, telegramChats: null })
+  })
+
+  it('ô chọn: chat được phép + chat khoá + chat đã chọn nay bị gỡ / không còn; không hiện chat bị chặn chưa chọn', () => {
+    expect(pickerChats(chats, ['1002', '9999'])).toEqual([
+      { id: '1001', title: 'Nhóm team', allowed: true, locked: false },
+      { id: '1002', title: 'Lan', allowed: false, locked: false },
+      { id: '777000', title: 'Telegram', allowed: false, locked: true },
+      { id: '9999', title: null, allowed: false, locked: false }
+    ])
+  })
+
+  it('trang chi tiết: giữ thứ tự lịch; chưa tải danh sách → chưa biết (không hiện chip)', () => {
+    expect(scheduleChatRows(['1002', '1001'], chats).map((c) => [c.id, c.allowed])).toEqual([
+      ['1002', false],
+      ['1001', true]
+    ])
+    expect(scheduleChatRows(['1001'], null)).toEqual([{ id: '1001', title: null, allowed: null, locked: false }])
   })
 })
