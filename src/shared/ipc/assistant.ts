@@ -132,5 +132,8 @@ export const ASSISTANT_IPC = {
   approvalsList: 'approvals:list',
   approvalsAsk: 'approvals:ask',
   /** main → renderer: câu trả lời "Hỏi lại" đang stream. */
-  approvalsDelta: 'approvals:delta'
+  approvalsDelta: 'approvals:delta',
+  /** Trợ lý đọc dữ liệu team (A1.1): bật / tắt theo tài khoản. */
+  teamDataToolStatus: 'teamDataTool:status',
+  teamDataToolSetEnabled: 'teamDataTool:setEnabled'
 } as const

@@ -3,6 +3,11 @@ import { basename, join } from 'node:path'
 import { app, dialog, Notification, safeStorage, shell, type IpcMainInvokeEvent } from 'electron'
 import { z } from 'zod'
 import { APP_NAME } from '@shared/appConfig'
+import {
+  DEFAULT_TEAM_DATA_TOOL_SETTINGS,
+  teamDataToolSetEnabledSchema,
+  teamDataToolSettingsSchema
+} from '@shared/assistantTeamData'
 import { parseArtifactBlocks } from '@shared/artifacts'
 import { APP_EXE_NAMES, type AppProgram, type AppStatus } from '@shared/commands'
 import { stripExpressTags } from '@shared/expressive'
@@ -40,6 +45,7 @@ import { OAuthLoopback } from '../services/oauthLoopback'
 import { SavedAccountStore } from '../services/savedAccounts'
 import { createElectronUpdater } from '../services/updater'
 import { learnStyle } from '../skills/style'
+import { TeamDataTools } from '../tools/teamData'
 import { UpdateController } from '../update/controller'
 import type { Chat, ChatDeps } from './chat'
 import { devOverride, resourcePath, type BootEnv, type LateRefs } from './context'
@@ -66,10 +72,12 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     settings,
     sync,
     actionLog,
+    recordAction,
     accountScope,
     secrets
   } = deps.core
-  const { mcpStore, mcpApprovals, mcpReviews, approvalHub, autoEdits, approvals, extraFolders, folderAccess, newChatFolders } = deps.approvals
+  const { mcpStore, mcpApprovals, mcpReviews, approvalHub, autoEdits, approvals, extraFolders, folderAccess, newChatFolders, tools } =
+    deps.approvals
   const { actionsDir, sidecarInstaller, sidecarClient, killSwitch, computer } = deps.computer
   const { draftApprovals, gmail, telegram } = deps.connectors
   const { giphyUserKey, expressive, voiceInstaller, voiceClient, voice } = deps.media
@@ -123,6 +131,21 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     handle
   })
   const teamData = createTeamData(env, accountScope)
+  // A1.1: tool `team_data` cho trợ lý — dùng cầu vừa tạo; ChatService lấy qua `late` (tạo trước phần này).
+  const teamDataTools = new TeamDataTools({
+    bridge: teamData,
+    getOwner: () => accountScope.current,
+    getSettings: () => settings.get('teamData', teamDataToolSettingsSchema, DEFAULT_TEAM_DATA_TOOL_SETTINGS),
+    setSettings: (value) => settings.set('teamData', value),
+    record: recordAction,
+    log
+  })
+  teamDataTools.registerTools(tools)
+  late.teamDataTools = teamDataTools
+  handle(IPC.teamDataToolStatus, z.undefined(), () => teamDataTools.status())
+  handle(IPC.teamDataToolSetEnabled, teamDataToolSetEnabledSchema, ({ enabled }) => teamDataTools.setEnabled(enabled), {
+    changes: 'teamData'
+  })
   const oauth = new OAuthLoopback()
   app.on('before-quit', () => oauth.cancel())
   registerTeamIpc({
@@ -177,6 +200,8 @@ export function createIpc(env: BootEnv, deps: IpcDeps, late: LateRefs) {
     const result = accountScope.set(uid)
     // Từ đây `local` nghĩa là chưa đăng nhập / đã đăng xuất (not_signed_in), không còn là "chưa biết" (not_ready).
     teamData.markReady()
+    // Công tắc dữ liệu team bật theo tài khoản → trang Cài đặt hỏi lại trạng thái của tài khoản mới.
+    sync.changed('teamData')
     if (result.claimed) log.info('Đã giao trí nhớ tạo trước khi đăng nhập cho tài khoản đầu tiên')
     memory.emitCount()
     // Lịch hẹn chỉ chạy cho tài khoản đang đăng nhập — và chỉ sau khi biết tài khoản là ai.

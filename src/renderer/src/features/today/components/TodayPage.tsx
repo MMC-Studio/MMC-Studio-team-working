@@ -58,7 +58,7 @@ function MyTasks({ tasks }: { tasks: TaskRow[] }) {
             </Link>
             <span className="text-xs text-muted-foreground">{t(`work:status.${task.status}`)}</span>
             {task.due_date && (
-              <span className={cn('flex items-center gap-1 text-xs', isOverdue(task, today) ? 'text-destructive' : task.due_date === today ? 'text-orange-600' : 'text-muted-foreground')}>
+              <span className={cn('flex items-center gap-1 text-xs', isOverdue(task, today) ? 'text-destructive' : task.due_date === today ? 'text-warning' : 'text-muted-foreground')}>
                 <CalendarClock className="size-3" />
                 {isOverdue(task, today) ? t('overdue') : task.due_date === today ? t('dueToday') : formatDate(task.due_date, i18n.language)}
               </span>
@@ -243,7 +243,7 @@ function ReportCard() {
         </div>
       )}
       {message && <TeamError code={message === t('report.sent') ? null : message} />}
-      {message === t('report.sent') && <p className="text-sm text-green-600">{message}</p>}
+      {message === t('report.sent') && <p className="text-sm text-success">{message}</p>}
     </Card>
   )
 }

@@ -5,6 +5,7 @@ import type { DeferredService } from '../schedules/deferred'
 import type { ScheduleService } from '../schedules/service'
 import type { ChatService } from '../services/chatService'
 import type { Logger } from '../services/logger'
+import type { TeamDataTools } from '../tools/teamData'
 
 /** Tài nguyên đóng gói (extraResources) khi đã build, thư mục nguồn khi dev. */
 export function resourcePath(packaged: string, dev: string): string {
@@ -34,4 +35,6 @@ export interface LateRefs {
   deferred: DeferredService
   scheduleService: ScheduleService
   cancelConversationAccess: (conversationId: string) => void
+  /** Tool `team_data` (A1.1) — tạo trong boot/ipc.ts cùng cầu dữ liệu team, sau ChatService. */
+  teamDataTools: TeamDataTools
 }

@@ -28,6 +28,7 @@ import { StyleNotes } from './StyleNotes'
 import { AppRunRow, CommandsRow } from './CommandsRow'
 import { ActionLogSection } from './ActionLogSection'
 import { PrivacyGrants } from './PrivacyGrants'
+import { TeamDataRow } from './TeamDataRow'
 import { UpdateRows } from './UpdateSection'
 import { TeamDataDevTest } from '@renderer/features/team/components/TeamDataDevTest'
 
@@ -284,6 +285,7 @@ function CapabilitiesTab() {
       <CommandsRow />
       <AppRunRow program="unity" />
       <AppRunRow program="blender" />
+      <TeamDataRow />
       <SettingRow
         id="schedules"
         control={
