@@ -18,5 +18,26 @@
   "ideal": "Ideal",
   "noData": "No data yet.",
   "percent": "{{percent}}% ({{done}}/{{total}})",
-  "hours": "{{hours}} h"
+  "progressOf": "Progress: {{name}}",
+  "hours": "{{hours}} h",
+  "range": {
+    "label": "Time range",
+    "day": "Today",
+    "week": "This week"
+  },
+  "metrics": {
+    "heading": "In range",
+    "completed": "Completed in range",
+    "onTime": "On time",
+    "firstPass": "Passed review first time",
+    "ratio": "{{numerator}}/{{denominator}} tasks",
+    "previous": {
+      "day": "Yesterday: {{count}}",
+      "week": "Last week: {{count}}"
+    },
+    "memberDone": {
+      "day": "{{count}} done today",
+      "week": "{{count}} done this week"
+    }
+  }
 }

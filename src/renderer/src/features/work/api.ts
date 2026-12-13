@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { Database, ProjectRow, TaskRow } from '@shared/supabase.types'
+import { TEAM_DATA_SCAN_EVENTS_MAX } from '@shared/teamData'
+import type { MetricEvent } from '@shared/teamMetrics'
 import { dbErrorCode, requireSupabase, supabase } from '@renderer/lib/supabase'
+import { readPaged } from './paging'
 
 type Tables = Database['public']['Tables']
 export type ProjectInsert = Tables['projects']['Insert']
@@ -22,7 +25,9 @@ export const keys = {
   teamTasks: (teamId: string) => ['team-tasks', teamId] as const,
   comments: (taskId: string) => ['comments', taskId] as const,
   attachments: (taskId: string) => ['attachments', taskId] as const,
-  events: (projectId: string) => ['status-events', projectId] as const
+  events: (projectId: string) => ['status-events', projectId] as const,
+  // Chung tiền tố 'status-events' → `useTeamRealtime` làm mới khi task đổi.
+  teamEvents: (teamId: string) => ['status-events', 'team', teamId] as const
 }
 
 // ---------------- Queries ----------------
@@ -76,6 +81,30 @@ export function useStatusEvents(projectId: string | undefined) {
     enabled: !!projectId,
     queryFn: async () =>
       check(await requireSupabase().from('task_status_events').select('*').eq('project_id', projectId!).order('at').limit(10_000))
+  })
+}
+
+/**
+ * TOÀN BỘ lịch sử trạng thái task của team (chỉ số "qua review lần đầu" cần cả lịch sử, xem `teamMetrics.ts`).
+ * Chỉ tải khi trang cần (dashboard). Quá `TEAM_DATA_SCAN_EVENTS_MAX` dòng → `truncated: true`.
+ */
+export function useTeamStatusEvents(teamId: string | null) {
+  return useQuery({
+    queryKey: keys.teamEvents(teamId ?? ''),
+    enabled: !!teamId,
+    queryFn: async (): Promise<{ events: MetricEvent[]; truncated: boolean }> => {
+      const { rows, truncated } = await readPaged<MetricEvent>(async (from, to) => {
+        const res = await requireSupabase()
+          .from('task_status_events')
+          .select('id, task_id, from_status, to_status, at', { count: 'exact' })
+          .eq('team_id', teamId!)
+          .order('at')
+          .order('id')
+          .range(from, to)
+        return { rows: check(res) as MetricEvent[], count: res.count }
+      }, TEAM_DATA_SCAN_EVENTS_MAX)
+      return { events: rows, truncated }
+    }
   })
 }
 
