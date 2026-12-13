@@ -19,5 +19,25 @@
   "noData": "Chưa có dữ liệu.",
   "percent": "{{percent}}% ({{done}}/{{total}})",
   "progressOf": "Tiến độ: {{name}}",
-  "hours": "{{hours}} giờ"
+  "hours": "{{hours}} giờ",
+  "range": {
+    "label": "Khoảng thời gian",
+    "day": "Hôm nay",
+    "week": "Tuần này"
+  },
+  "metrics": {
+    "heading": "Trong khoảng",
+    "completed": "Xong trong khoảng",
+    "onTime": "Xong đúng hạn",
+    "firstPass": "Qua review lần đầu",
+    "ratio": "{{numerator}}/{{denominator}} việc",
+    "previous": {
+      "day": "Hôm qua: {{count}}",
+      "week": "Tuần trước: {{count}}"
+    },
+    "memberDone": {
+      "day": "{{count}} xong hôm nay",
+      "week": "{{count}} xong tuần này"
+    }
+  }
 }
