@@ -215,7 +215,7 @@ export function CalendarView({ tasks, onOpen }: ViewProps) {
                   onClick={() => onOpen(task)}
                   className={cn(
                     'block w-full truncate rounded px-1 py-0.5 text-left',
-                    task.status === 'done' ? 'bg-green-500/15 line-through' : isOverdue(task, today) ? 'bg-destructive/15' : 'bg-primary/10'
+                    task.status === 'done' ? 'bg-success/15 line-through' : isOverdue(task, today) ? 'bg-destructive/15' : 'bg-primary/10'
                   )}
                   title={task.title}
                 >

@@ -109,7 +109,7 @@ export function PlanDialog({ open, onOpenChange, project, nextPosition }: Props)
               {draft ? t('plan.regenerate') : t('plan.generate')}
             </Button>
             {loading && <span className="text-sm text-muted-foreground">{t('plan.generating')}</span>}
-            {created !== null && <span className="text-sm text-green-600">{t('plan.created', { count: created })}</span>}
+            {created !== null && <span className="text-sm text-success">{t('plan.created', { count: created })}</span>}
           </div>
           {error && <p className="text-sm text-destructive">{t('plan.failed', { message: t(`errors.${error}`, { defaultValue: error }) })}</p>}
 
