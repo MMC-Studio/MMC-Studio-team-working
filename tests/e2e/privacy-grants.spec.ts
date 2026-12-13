@@ -139,7 +139,7 @@ test('quyền lịch hẹn: từng quyền một dòng; thu hồi Telegram / Gma
         prompt: 'Tóm tắt',
         recurrence: { kind: 'daily', time: '08:00' },
         projectId: null,
-        grants: { folder, folderWrite: true, gmailAccounts: [account], telegram: true, drafts: true },
+        grants: { folder, folderWrite: true, gmailAccounts: [account], telegram: true, telegramChats: ['1001'], drafts: true },
         model: 'default',
         catchUp: false
       },
@@ -164,7 +164,7 @@ test('quyền lịch hẹn: từng quyền một dòng; thu hồi Telegram / Gma
   await expect(scheduleGrant('folderWrite')).toHaveCount(0, FAST)
   await expect(schedule.getByTestId('grant-schedule-item')).toHaveCount(1)
   const grants = await page.evaluate(async (id) => (await window.api.schedules.list()).find((s) => s.id === id)!.grants, scheduleId)
-  expect(grants).toEqual({ folder: null, folderWrite: false, gmailAccounts: [], telegram: false, drafts: true })
+  expect(grants).toEqual({ folder: null, folderWrite: false, gmailAccounts: [], telegram: false, telegramChats: null, drafts: true })
 
   await screenshot('privacy-grants')
 

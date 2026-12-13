@@ -15,7 +15,7 @@ import {
   maskPhone
 } from '../filters'
 import { FakeTelegramBackend } from '../telegram/fake'
-import { TelegramService } from '../telegram/service'
+import { TelegramService, type TelegramRestriction } from '../telegram/service'
 
 const log = { info: vi.fn(), warn: vi.fn() }
 const text = (r: { content: { type: string; text?: string }[] }): string =>
@@ -112,6 +112,7 @@ function telegramService(patch: Partial<TelegramSettings> = {}) {
   const dialogs = vi.spyOn(backend, 'dialogs')
   const { approvals, events, lastRequest } = approvalsWithLog()
   let now = 0
+  const restrict = new Map<string, TelegramRestriction>()
   const service = new TelegramService({
     getSettings: () => settings,
     setSettings: (s) => void (settings = s),
@@ -121,12 +122,13 @@ function telegramService(patch: Partial<TelegramSettings> = {}) {
     limiter: new RateLimiter(() => 60),
     emit: () => undefined,
     log,
-    now: () => now
+    now: () => now,
+    restrictChats: (conversationId) => restrict.get(conversationId) ?? null
   })
   const registry = new AppToolRegistry()
   service.registerTools(registry)
-  const call = (name: string, input: unknown) =>
-    registry.call(name, input, { conversationId: 'c1' })
+  const call = (name: string, input: unknown, conversationId = 'c1') =>
+    registry.call(name, input, { conversationId })
   const login = async (): Promise<void> => {
     await service.sendCode('+84 912 345 678')
     await service.signIn('12345')
@@ -140,6 +142,7 @@ function telegramService(patch: Partial<TelegramSettings> = {}) {
     events,
     lastRequest,
     login,
+    restrict,
     settings: () => settings,
     tick: (ms: number) => void (now += ms)
   }
@@ -192,6 +195,69 @@ describe('TelegramService', () => {
     expect(s.allow).toEqual(['1003'])
     expect(s.block).toEqual([])
     expect((await t.call('telegram_read', { chat: '777000' })).isError).toBe(true)
+  })
+
+  describe('lịch hẹn chọn chat (C1.2)', () => {
+    const setup = async () => {
+      const t = telegramService({ allow: ['1001', '1002'] })
+      await t.login()
+      // Lần chạy của lịch 's1' (cuộc 'run') chỉ được đọc 1001 (+ 1003 đang bị chặn, + 9999 không còn trong Telegram).
+      t.restrict.set('run', { scheduleId: 's1', chatIds: ['1001', '1003', '9999'] })
+      return t
+    }
+
+    it('telegram_chats: chỉ phần chung, không lộ tên chat ngoài lịch, không đếm chat ngoài lịch vào số bị ẩn', async () => {
+      const t = await setup()
+      const list = text(await t.call('telegram_chats', {}, 'run'))
+      expect(list).toContain('id=1001')
+      expect(list).not.toContain('1002')
+      expect(list).not.toContain('Lan Nguyễn')
+      expect(list).not.toContain('777000')
+      // Chỉ 1003 (trong lịch, bị chặn) tính là ẩn — không tính 1002 / 777000 ngoài lịch.
+      expect(list).toContain('1 chat bị ẩn')
+      expect(list).toContain('1 chat của lịch hẹn không còn trong Telegram')
+    })
+
+    it('chat không còn trong Telegram → bỏ qua + log chỉ có id lịch / id chat / số lượng', async () => {
+      const t = await setup()
+      log.warn.mockClear()
+      await t.call('telegram_chats', {}, 'run')
+      expect(log.warn).toHaveBeenCalledWith('Telegram: lịch s1 — 1 chat không còn trong Telegram, bỏ qua: 9999')
+      expect(String(log.warn.mock.calls)).not.toContain('Nhóm Dự án Game')
+    })
+
+    it('telegram_read / telegram_draft chat ngoài lịch → lỗi rõ ràng, kể cả chat đang được phép', async () => {
+      const t = await setup()
+      const read = await t.call('telegram_read', { chat: '1002' }, 'run')
+      expect(read.isError).toBe(true)
+      expect(text(read)).toContain('Lịch hẹn này không được đọc chat đó')
+      const draft = await t.call('telegram_draft', { chat: '1002', text: 'x' }, 'run')
+      expect(text(draft)).toContain('Lịch hẹn này không được đọc chat đó')
+      expect(text(await t.call('telegram_read', { chat: '1001' }, 'run'))).toContain('Minh: Build mới đã lên')
+    })
+
+    it('chat trong lịch nhưng bị gỡ khỏi danh sách cho phép → không đọc được', async () => {
+      const t = await setup()
+      t.service.setLists({ mode: 'allowlist', allow: ['1002'], block: [] })
+      expect((await t.call('telegram_read', { chat: '1001' }, 'run')).isError).toBe(true)
+      expect((await t.call('telegram_read', { chat: '1003' }, 'run')).isError).toBe(true)
+      expect(text(await t.call('telegram_chats', {}, 'run'))).toContain('Không chat nào của lịch hẹn này còn được phép')
+    })
+
+    it('trò chuyện thường (restrictChats → null) → như cũ', async () => {
+      const t = await setup()
+      expect(text(await t.call('telegram_chats', {}))).toContain('id=1002')
+      expect((await t.call('telegram_read', { chat: '1002' })).isError).toBeUndefined()
+    })
+
+    it('cachedChats: null khi chưa tải; sau khi tải → id / tên / còn được phép', async () => {
+      const t = telegramService({ allow: ['1001'] })
+      await t.login()
+      expect(t.service.cachedChats()).toBeNull()
+      await t.service.chats()
+      expect(t.service.cachedChats()?.find((c) => c.id === '1001')).toEqual({ id: '1001', title: 'Nhóm Dự án Game', allowed: true })
+      expect(t.service.cachedChats()?.find((c) => c.id === '1002')?.allowed).toBe(false)
+    })
   })
 
   it('nháp phải duyệt; lưu đúng nội dung người dùng sửa; không có hàm gửi', async () => {

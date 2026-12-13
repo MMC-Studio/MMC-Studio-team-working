@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import type { ScheduleRun } from '@shared/schedules'
+import { Badge } from '@renderer/components/ui/badge'
 import { Button } from '@renderer/components/ui/button'
 import { api } from '@renderer/lib/api'
 import { useSyncedState } from '@renderer/lib/sync'
@@ -13,10 +14,12 @@ import { projectPath } from '@renderer/features/projects/view'
 import { Switch } from '@renderer/features/settings/components/rows'
 import { openRunConversation } from '../open'
 import { useSchedules } from '../store'
-import { hasGrants, nextRunText, recurrenceText, runText, SCHEDULES_ROUTE } from '../view'
+import { hasGrants, nextRunText, recurrenceText, runText, scheduleChatRows, SCHEDULES_ROUTE } from '../view'
 import { scheduleActions } from '../actions'
+import { ScheduleEditorDialog } from './ScheduleDialogs'
 import { ScheduleMenu } from './ScheduleMenu'
 import { SchedulesShell, StatusBanner } from './SchedulesPage'
+import { useScheduleTelegramChats } from '../telegramChats'
 
 const STATUS_TONE: Partial<Record<ScheduleRun['status'], string>> = {
   error: 'text-destructive',
@@ -37,6 +40,9 @@ export function ScheduleDetailPage({ id }: { id: string }) {
   const gmail = useConnectors((s) => s.gmail)
   const { data: runs } = useSyncedState(['schedules', 'conversations'], () => api.schedules.runs(id, 100))
   const [now] = useState(Date.now)
+  // Tên chat + chip "Không còn được phép" (C1.2): chỉ tải khi lịch có danh sách chat.
+  const { chats } = useScheduleTelegramChats(!!schedule?.grants.telegram && !!schedule.grants.telegramChats)
+  const [editing, setEditing] = useState(false)
   const time = useMemo(() => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' }), [i18n.language])
 
   if (loaded && !schedule)
@@ -120,12 +126,27 @@ export function ScheduleDetailPage({ id }: { id: string }) {
                 {t('detail.drafts')}
               </p>
             )}
-            {schedule.grants.telegram && (
-              <p className="flex items-center gap-2">
+            {schedule.grants.telegram && !schedule.grants.telegramChats && (
+              <p className="flex flex-wrap items-center gap-2" data-testid="schedule-grant-telegram-all">
                 <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
-                {t('detail.telegram')}
+                {t('detail.telegram')}: {t('telegramChats.all')}
+                <Button size="sm" variant="outline" onClick={() => setEditing(true)} data-testid="schedule-telegram-pick-specific">
+                  {t('telegramChats.pickSpecific')}
+                </Button>
               </p>
             )}
+            {schedule.grants.telegram &&
+              scheduleChatRows(schedule.grants.telegramChats ?? [], chats).map((c) => (
+                <p key={c.id} className="flex items-center gap-2" data-testid={`schedule-grant-telegram-${c.id}`}>
+                  <MessageCircle className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 truncate">{t('detail.telegramChat', { title: c.title ?? t('telegramChats.unknown', { id: c.id }) })}</span>
+                  {c.allowed === false && (
+                    <Badge variant="warning" data-testid={`schedule-grant-telegram-revoked-${c.id}`}>
+                      {t('telegramChats.notAllowed')}
+                    </Badge>
+                  )}
+                </p>
+              ))}
             <p className="text-xs text-muted-foreground">{t('detail.never')}</p>
           </dd>
         </div>
@@ -157,6 +178,7 @@ export function ScheduleDetailPage({ id }: { id: string }) {
           ))}
         </ul>
       )}
+      <ScheduleEditorDialog open={editing} schedule={schedule} onClose={() => setEditing(false)} />
     </SchedulesShell>
   )
 }

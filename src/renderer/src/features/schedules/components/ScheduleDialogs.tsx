@@ -21,7 +21,8 @@ import { useConnectors } from '@renderer/features/connectors/store'
 import { useProjects } from '@renderer/features/projects/store'
 import { Switch } from '@renderer/features/settings/components/rows'
 import { useSchedules } from '../store'
-import { emptyForm, formFromSchedule, formToInput, type ScheduleForm } from '../view'
+import { emptyForm, formFromSchedule, formToInput, telegramChatsMissing, withTelegram, type ScheduleForm } from '../view'
+import { TelegramChatPicker } from './TelegramChatPicker'
 
 /**
  * Bật lịch hẹn lần đầu: cảnh báo (chạy khi app mở, tốn hạn mức của chính bạn, quyền theo từng lịch, chỉ đọc) + tick
@@ -103,7 +104,7 @@ const KINDS: ScheduleKind[] = ['daily', 'weekly', 'hourly', 'once']
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
 /**
- * Tạo / sửa lịch. Lưu mà có quyền MỚI (thư mục, tài khoản Gmail, Telegram) → hộp xác nhận liệt kê đúng các quyền đó;
+ * Tạo / sửa lịch. Lưu mà có quyền MỚI (thư mục, tài khoản Gmail, chat Telegram) → hộp xác nhận liệt kê đúng các quyền đó;
  * bấm "Cho phép" mới lưu thật. Bỏ bớt quyền thì lưu thẳng.
  */
 type EditorProps = {
@@ -348,10 +349,13 @@ function EditorBody({ schedule, projectId, onClose, onSaved }: EditorProps) {
               ))}
               {telegramReady && (
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={form.grants.telegram} onChange={(e) => patch({ grants: { ...form.grants, telegram: e.target.checked } })} data-testid="schedule-telegram" />
+                  <input type="checkbox" checked={form.grants.telegram} onChange={(e) => patch({ grants: withTelegram(form.grants, e.target.checked) })} data-testid="schedule-telegram" />
                   <MessageCircle className="size-4 text-muted-foreground" />
                   <span>{t('form.telegram')}</span>
                 </label>
+              )}
+              {telegramReady && form.grants.telegram && (
+                <TelegramChatPicker value={form.grants.telegramChats} onChange={(telegramChats) => patch({ grants: { ...form.grants, telegramChats } })} />
               )}
               {(form.grants.gmailAccounts.length > 0 || form.grants.telegram) && (
                 <label className="flex items-start gap-2">
@@ -381,7 +385,7 @@ function EditorBody({ schedule, projectId, onClose, onSaved }: EditorProps) {
                   {t('common:actions.cancel')}
                 </Button>
               </DialogClose>
-              <Button type="submit" disabled={busy} data-testid="schedule-save">
+              <Button type="submit" disabled={busy || telegramChatsMissing(form.grants)} data-testid="schedule-save">
                 {schedule ? t('common:actions.save') : t('form.create')}
               </Button>
             </div>
@@ -419,7 +423,7 @@ export function GrantConfirmDialog({
       <DialogContent title={isNew ? t('confirm.titleNew') : t('confirm.titleEdit')} description={t('confirm.description')} data-testid="schedule-grant-confirm">
         <ul className="space-y-2 text-sm" data-testid="schedule-grant-list">
           {added?.map((g) => (
-            <li key={g.kind === 'gmail' ? g.accountId : g.kind} className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2">
+            <li key={g.kind === 'gmail' ? g.accountId : g.kind === 'telegramChat' ? `tg-${g.chatId}` : g.kind} className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2">
               {g.kind === 'folder' || g.kind === 'folderWrite' ? (
                 <Folder className="mt-0.5 size-4 shrink-0" />
               ) : g.kind === 'gmail' ? (
@@ -427,7 +431,7 @@ export function GrantConfirmDialog({
               ) : (
                 <MessageCircle className="mt-0.5 size-4 shrink-0" />
               )}
-              <span className="min-w-0 break-all" data-testid={`grant-${g.kind}`}>
+              <span className="min-w-0 break-all" data-testid={g.kind === 'telegramChat' ? `grant-telegramChat-${g.chatId}` : `grant-${g.kind}`}>
                 {g.kind === 'folder'
                   ? t('confirm.folder', { path: g.path })
                   : g.kind === 'folderWrite'
@@ -436,7 +440,7 @@ export function GrantConfirmDialog({
                       ? t('confirm.gmail', { label: g.label })
                       : g.kind === 'drafts'
                         ? t('confirm.drafts')
-                        : t('confirm.telegram')}
+                        : t('confirm.telegramChat', { title: g.title })}
               </span>
             </li>
           ))}

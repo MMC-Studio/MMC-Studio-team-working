@@ -24,6 +24,8 @@ export const SCHEDULE_ON_TIME_MS = 5 * 60 * 1000
 /** Sau khi mở app / máy thức dậy: chờ bấy nhiêu rồi mới chạy (mạng, CLI kịp sẵn sàng). */
 export const SCHEDULE_WAKE_DELAY_MS = 2 * 60 * 1000
 export const SCHEDULE_RUNS_KEEP = 200
+/** Số chat Telegram tối đa một lịch được đọc. */
+export const SCHEDULE_TELEGRAM_CHATS_MAX = 50
 export const SCHEDULE_RUNS_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000
 export const HOURLY_STEPS = [1, 2, 3, 4, 6, 12] as const
 
@@ -67,8 +69,13 @@ export type ScheduleGrants = {
   folder: string | null
   /** Id tài khoản Gmail được đọc. */
   gmailAccounts: string[]
-  /** Đọc Telegram (theo danh sách chat được phép của Telegram). */
+  /** Đọc Telegram (lúc chạy: phần chung với danh sách chat được phép của Telegram). */
   telegram: boolean
+  /**
+   * Id các chat lịch được đọc (C1.2). `null` = lịch tạo trước C1.2: mọi chat được phép (giữ như cũ, không tự chuyển).
+   * Lịch mới / lịch bật lại Telegram luôn có danh sách (ScheduleService chặn `null`).
+   */
+  telegramChats: string[] | null
   /** Được ĐỀ XUẤT sửa file trong thư mục (hoãn — người dùng duyệt sau từng file). */
   folderWrite: boolean
   /** Được ĐỀ XUẤT nháp Gmail / Telegram (hoãn — người dùng duyệt từng nháp). */
@@ -80,11 +87,20 @@ export const normalizeGrants = (g: Partial<ScheduleGrants> | null | undefined): 
   folder: g?.folder ?? null,
   gmailAccounts: g?.gmailAccounts ?? [],
   telegram: !!g?.telegram,
+  // Tắt Telegram → không giữ danh sách rác; thiếu trường (lịch cũ) → null = như trước.
+  telegramChats: g?.telegram ? (g.telegramChats ?? null) : null,
   folderWrite: !!g?.folderWrite && !!g?.folder,
   drafts: !!g?.drafts
 })
 
-export const NO_GRANTS: ScheduleGrants = { folder: null, gmailAccounts: [], telegram: false, folderWrite: false, drafts: false }
+export const NO_GRANTS: ScheduleGrants = {
+  folder: null,
+  gmailAccounts: [],
+  telegram: false,
+  telegramChats: null,
+  folderWrite: false,
+  drafts: false
+}
 
 export type ScheduleModel = 'default' | 'cheap'
 
@@ -236,13 +252,26 @@ export const recurrenceSchema = z.discriminatedUnion('kind', [
     .refine((r) => r.to > r.from, { message: 'window' })
 ]) as unknown as z.ZodType<Recurrence>
 
-export const scheduleGrantsSchema = z.object({
-  folder: z.string().trim().min(1).max(1000).nullable(),
-  gmailAccounts: z.array(z.string().min(1).max(100)).max(20).transform((a) => [...new Set(a)]),
-  telegram: z.boolean(),
-  folderWrite: z.boolean().default(false),
-  drafts: z.boolean().default(false)
-})
+export const scheduleGrantsSchema = z
+  .object({
+    folder: z.string().trim().min(1).max(1000).nullable(),
+    gmailAccounts: z.array(z.string().min(1).max(100)).max(20).transform((a) => [...new Set(a)]),
+    telegram: z.boolean(),
+    telegramChats: z
+      .array(z.string().regex(/^-?[0-9]{1,20}$/))
+      .max(SCHEDULE_TELEGRAM_CHATS_MAX)
+      .transform((a) => [...new Set(a)])
+      .nullable()
+      .default(null),
+    folderWrite: z.boolean().default(false),
+    drafts: z.boolean().default(false)
+  })
+  .refine((g) => !g.telegram || g.telegramChats === null || g.telegramChats.length > 0, {
+    message: 'telegram_chats_empty',
+    path: ['telegramChats']
+  })
+  // Tắt Telegram → bỏ danh sách (như normalizeGrants).
+  .transform((g) => (g.telegram ? g : { ...g, telegramChats: null }))
 
 export const scheduleInputSchema = z.object({
   name: z.string().trim().min(1).max(SCHEDULE_NAME_MAX),
@@ -267,7 +296,7 @@ export const scheduleSaveSchema = z.object({
 export type ScheduleGrantChange =
   | { kind: 'folder'; path: string }
   | { kind: 'gmail'; accountId: string; label: string }
-  | { kind: 'telegram' }
+  | { kind: 'telegramChat'; chatId: string; title: string }
   | { kind: 'folderWrite'; path: string }
   | { kind: 'drafts' }
 
@@ -281,13 +310,21 @@ export type ScheduleSaveError = 'limit_total' | 'limit_enabled' | 'project_not_f
 export function addedGrants(
   prev: ScheduleGrants | null,
   next: ScheduleGrants,
-  gmailLabel: (id: string) => string = (id) => id
+  gmailLabel: (id: string) => string = (id) => id,
+  telegramTitle: (id: string) => string = (id) => id
 ): ScheduleGrantChange[] {
   const out: ScheduleGrantChange[] = []
   if (next.folder && next.folder !== prev?.folder) out.push({ kind: 'folder', path: next.folder })
   for (const id of next.gmailAccounts)
     if (!prev?.gmailAccounts.includes(id)) out.push({ kind: 'gmail', accountId: id, label: gmailLabel(id) })
-  if (next.telegram && !prev?.telegram) out.push({ kind: 'telegram' })
+  // Chat Telegram MỚI. Trước đó "mọi chat" (null, lịch cũ) → danh sách cụ thể là BỚT quyền: không hỏi.
+  // (Lịch mới / bật lại Telegram với `null` bị ScheduleService chặn trước khi tới đây.)
+  if (next.telegram && next.telegramChats) {
+    const before = prev?.telegram ? prev.telegramChats : []
+    if (before)
+      for (const id of next.telegramChats)
+        if (!before.includes(id)) out.push({ kind: 'telegramChat', chatId: id, title: telegramTitle(id) })
+  }
   // Quyền đề xuất sửa file gắn với thư mục: đổi thư mục cũng phải hỏi lại.
   if (next.folder && next.folderWrite && (!prev?.folderWrite || prev.folder !== next.folder))
     out.push({ kind: 'folderWrite', path: next.folder })

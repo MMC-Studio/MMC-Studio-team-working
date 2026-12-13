@@ -165,7 +165,7 @@ describe('DeferredService — hoãn duyệt', () => {
     expect(again.pendingCount()).toBe(0)
   })
 
-  const draft = (service: 'gmail' | 'telegram' = 'gmail'): string => {
+  const draft = (service: 'gmail' | 'telegram' = 'gmail', chatId: string | null = null): string => {
     const sink = deferred.draftSink(conv)!
     sink({
       draft: {
@@ -179,7 +179,7 @@ describe('DeferredService — hoãn duyệt', () => {
       },
       to: ['la@ngoai.com'],
       replyToId: null,
-      chatId: null
+      chatId
     })
     return deferred.list(conv).filter((c) => c.kind === 'draft').at(-1)!.id
   }
@@ -207,6 +207,22 @@ describe('DeferredService — hoãn duyệt', () => {
     grants = { ...grants, drafts: false }
     await deferred.approveDraft(id)
     expect(createDraft).toHaveBeenCalledTimes(1)
+  })
+
+  it('nháp Telegram: chat bị bớt khỏi lịch (C1.2) sau lần chạy → không lưu; chat còn trong lịch / lịch cũ (null) → lưu', async () => {
+    grants = { ...grants, telegram: true, telegramChats: ['1001', '1002'], drafts: true }
+    const kept = draft('telegram', '1001')
+    const dropped = draft('telegram', '1002')
+    grants = { ...grants, telegramChats: ['1001'] }
+    await deferred.approveDraft(dropped)
+    expect(createDraft).not.toHaveBeenCalled()
+    const card = deferred.list(conv).find((c) => c.id === dropped) as Extract<DeferredCard, { kind: 'draft' }>
+    expect(card.draft.error).toBe('telegram_chat_not_allowed')
+    await deferred.approveDraft(kept)
+    expect(createDraft).toHaveBeenCalledTimes(1)
+    grants = { ...grants, telegramChats: null }
+    await deferred.approveDraft(dropped)
+    expect(createDraft).toHaveBeenCalledTimes(2)
   })
 
   it('Hỏi → câu trả lời lưu trên thẻ; Yêu cầu sửa → lượt mới cùng cuộc, thẻ khép lại', async () => {

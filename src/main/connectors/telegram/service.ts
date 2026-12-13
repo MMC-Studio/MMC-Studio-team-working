@@ -33,7 +33,14 @@ export type TelegramServiceDeps = {
   now?: () => number
   /** Lần chạy theo lịch có quyền soạn nháp: ghi thẻ hoãn duyệt, không dừng chờ (xem GmailService). */
   deferDraft?: (conversationId: string) => ((d: DraftSubmission) => string) | null
+  /** Lần chạy theo lịch (C1.2): chỉ các chat lịch được đọc (∩ danh sách được phép). null = trò chuyện thường / lịch cũ. */
+  restrictChats?: (conversationId: string) => TelegramRestriction | null
 }
+
+/** Giới hạn của một lần chạy theo lịch: id lịch (chỉ để ghi log) + id chat lịch được đọc. */
+export type TelegramRestriction = { scheduleId: string; chatIds: readonly string[] }
+
+const NOT_IN_SCHEDULE = 'Lịch hẹn này không được đọc chat đó. Chỉ dùng chat có trong telegram_chats.'
 
 const chatId = z.string().regex(/^-?[0-9]{1,20}$/, 'id chat không hợp lệ')
 const chatsInput = z.object({
@@ -173,6 +180,16 @@ export class TelegramService {
     }))
   }
 
+  /**
+   * Danh sách chat đã tải (không gọi Telegram) cho bước lưu lịch hẹn — đồng bộ, có thể cũ tới 15 phút.
+   * null = chưa tải lần nào (app vừa mở): bên gọi KHÔNG được chặn người dùng vì thiếu dữ liệu.
+   */
+  cachedChats(): { id: string; title: string; allowed: boolean }[] | null {
+    if (!this.cache) return null
+    const s = this.deps.getSettings()
+    return this.cache.list.map((d) => ({ id: d.id, title: d.title, allowed: isChatAllowed(d, s) }))
+  }
+
   /** `scheduled` (lịch hẹn): tool đọc; nháp chỉ khi lịch được soạn nháp (thẻ hoãn duyệt). Vẫn theo danh sách chat được phép. */
   toolsFor(scheduled?: { drafts: boolean }): { names: string[]; context: string } | null {
     if (!this.available()) return null
@@ -192,9 +209,9 @@ export class TelegramService {
         'Liệt kê các chat Telegram người dùng cho phép trợ lý đọc (id, tên, loại, số tin chưa đọc).',
       input: chatsInput,
       available,
-      run: (input) =>
+      run: (input, ctx) =>
         this.tool('telegram_chats', () =>
-          this.listTool(input.unread_only ?? false, input.max ?? 30)
+          this.listTool(input.unread_only ?? false, input.max ?? 30, ctx.conversationId)
         )
     })
     registry.register({
@@ -203,7 +220,8 @@ export class TelegramService {
         'Đọc các tin gần nhất của một chat Telegram được phép (chỉ đọc, không đánh dấu đã đọc).',
       input: readInput,
       available,
-      run: (input) => this.tool('telegram_read', () => this.readTool(input.chat, input.limit ?? 20))
+      run: (input, ctx) =>
+        this.tool('telegram_read', () => this.readTool(input.chat, input.limit ?? 20, ctx.conversationId))
     })
     registry.register({
       name: 'telegram_draft',
@@ -222,21 +240,38 @@ export class TelegramService {
     return this.deps.getSettings().enabled && this.stage === null && this.deps.backend.hasSession()
   }
 
-  private async listTool(unreadOnly: boolean, max: number): Promise<ToolResult> {
+  /** Chat lịch hẹn không được đọc (ngoài danh sách của lịch) → true. Trò chuyện thường / lịch cũ: luôn false. */
+  private outOfSchedule(id: string, conversationId: string): boolean {
+    const r = this.deps.restrictChats?.(conversationId) ?? null
+    return !!r && !r.chatIds.includes(id)
+  }
+
+  private async listTool(unreadOnly: boolean, max: number, conversationId: string): Promise<ToolResult> {
     const s = this.deps.getSettings()
     const all = await this.dialogs(false)
-    const allowed = all.filter((d) => isChatAllowed(d, s))
+    const r = this.deps.restrictChats?.(conversationId) ?? null
+    // Lịch hẹn: chỉ xét chat của lịch — chat ngoài danh sách không lộ tên, cũng không tính vào số "bị ẩn".
+    const scope = r ? all.filter((d) => r.chatIds.includes(d.id)) : all
+    const allowed = scope.filter((d) => isChatAllowed(d, s))
     const shown = allowed.filter((d) => !unreadOnly || d.unread > 0).slice(0, max)
-    const hidden = all.length - allowed.length
+    const hidden = scope.length - allowed.length
+    // Chat của lịch không còn trong Telegram (id đổi, nhóm lên supergroup…) → bỏ qua, KHÔNG thay bằng chat khác.
+    // Log chỉ có id lịch / id chat / số lượng — không tên chat, không nội dung.
+    const missing = r ? r.chatIds.filter((id) => !all.some((d) => d.id === id)) : []
+    if (r && missing.length)
+      this.deps.log.warn(`Telegram: lịch ${r.scheduleId} — ${missing.length} chat không còn trong Telegram, bỏ qua: ${missing.join(', ')}`)
     const lines = shown.map(
       (d) =>
         `- id=${d.id} | ${d.title} (${KIND[d.kind]})${d.unread ? ` | ${d.unread} chưa đọc` : ''}${d.lastAt ? ` | tin cuối ${fmtTime(d.lastAt)}` : ''}`
     )
     const head =
       allowed.length === 0
-        ? 'Người dùng chưa cho phép trợ lý đọc chat nào. Nhắc họ chọn chat trong Cài đặt → Gmail & Telegram.'
+        ? r
+          ? 'Không chat nào của lịch hẹn này còn được phép đọc. Ghi chú cho người dùng kiểm tra lịch hẹn và Cài đặt → Gmail & Telegram.'
+          : 'Người dùng chưa cho phép trợ lý đọc chat nào. Nhắc họ chọn chat trong Cài đặt → Gmail & Telegram.'
         : `${shown.length} chat${hidden ? ` (${hidden} chat bị ẩn theo cài đặt riêng tư)` : ''}.`
-    return { content: [{ type: 'text', text: [head, ...lines].join('\n') }] }
+    const note = missing.length ? [`${missing.length} chat của lịch hẹn không còn trong Telegram (đã bỏ qua).`] : []
+    return { content: [{ type: 'text', text: [head, ...note, ...lines].join('\n') }] }
   }
 
   private async findAllowed(id: string): Promise<RawDialog | null> {
@@ -247,7 +282,8 @@ export class TelegramService {
     return chat && isChatAllowed(chat, s) ? chat : null
   }
 
-  private async readTool(id: string, limit: number): Promise<ToolResult> {
+  private async readTool(id: string, limit: number, conversationId: string): Promise<ToolResult> {
+    if (this.outOfSchedule(id, conversationId)) return errorResult(NOT_IN_SCHEDULE)
     const chat = await this.findAllowed(id)
     if (!chat) return errorResult('Chat này không có hoặc người dùng không cho phép trợ lý đọc.')
     const msgs = (await this.deps.backend.messages(id, limit)).slice().reverse()
@@ -268,6 +304,7 @@ export class TelegramService {
   }
 
   private async draftTool(id: string, text: string, conversationId: string): Promise<ToolResult> {
+    if (this.outOfSchedule(id, conversationId)) return errorResult(NOT_IN_SCHEDULE)
     const chat = await this.findAllowed(id)
     if (!chat) return errorResult('Chat này không có hoặc người dùng không cho phép trợ lý dùng.')
     // Lần chạy theo lịch: ghi thẻ hoãn, không dừng chờ. Chat luôn là chat có sẵn trong danh sách được phép.

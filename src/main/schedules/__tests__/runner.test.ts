@@ -9,6 +9,7 @@ import { buildCliArgs } from '../../ai/claudeCli'
 import { openDatabase } from '../../db/client'
 import { ConversationRepository, MessageRepository } from '../../db/repositories'
 import { ChatService } from '../../services/chatService'
+import type { TelegramRestriction } from '../../connectors/telegram/service'
 import { AppToolRegistry } from '../../tools/registry'
 import { closeAction, trayMenuTemplate, trayIconBitmap } from '../../tray'
 import { toRecurrence } from '../proposals'
@@ -62,6 +63,7 @@ describe('AppToolRegistry.restrict — lớp chặn tool ở main', () => {
 describe('startScheduledRun', () => {
   let restricted: Map<string, readonly string[] | null>
   let gmailOnly: Map<string, readonly string[] | null>
+  let telegramOnly: Map<string, TelegramRestriction | null>
   let turns: Parameters<RunnerDeps['runChat']>[1][]
   let finish: () => void
   const deps = (): RunnerDeps => ({
@@ -76,6 +78,7 @@ describe('startScheduledRun', () => {
     telegramTools: (drafts) => ({ names: ['telegram_chats', 'telegram_read', ...(drafts ? ['telegram_draft'] : []), 'screenshot'], context: 'TG' }),
     restrictTools: (id, names) => void restricted.set(id, names),
     restrictGmail: (id, ids) => void gmailOnly.set(id, ids),
+    restrictTelegram: (id, r) => void telegramOnly.set(id, r),
     beginDeferred: vi.fn(),
     endDeferred: vi.fn(),
     now: () => new Date(2026, 10, 21, 8, 0).getTime()
@@ -83,13 +86,15 @@ describe('startScheduledRun', () => {
   beforeEach(() => {
     restricted = new Map()
     gmailOnly = new Map()
+    telegramOnly = new Map()
     turns = []
   })
 
   it('chỉ tool trong danh sách cho phép; Gmail chỉ tài khoản được cấp; gỡ giới hạn khi xong', async () => {
-    const h = startScheduledRun(schedule({ grants: { folder: 'C:\\da', gmailAccounts: ['acc1'], telegram: true, folderWrite: false, drafts: false }, model: 'cheap' }), 'u1', deps())
+    const h = startScheduledRun(schedule({ grants: { folder: 'C:\\da', gmailAccounts: ['acc1'], telegram: true, telegramChats: ['1001'], folderWrite: false, drafts: false }, model: 'cheap' }), 'u1', deps())
     expect(restricted.get('conv1')).toEqual(['gmail_search', 'gmail_read', 'telegram_chats', 'telegram_read'])
     expect(gmailOnly.get('conv1')).toEqual(['acc1'])
+    expect(telegramOnly.get('conv1')).toEqual({ scheduleId: '11111111-2222-4333-8444-555555555555', chatIds: ['1001'] })
     expect(turns[0]).toMatchObject({ text: 'Tóm tắt thư mới', folder: 'C:\\da', model: 'cheap', maxTurns: SCHEDULE_MAX_TURNS })
     expect(turns[0].appTools?.names).not.toContain('telegram_draft')
     expect(turns[0].appTools?.names).not.toContain('screenshot')
@@ -99,6 +104,30 @@ describe('startScheduledRun', () => {
     await h.done
     expect(restricted.get('conv1')).toBeNull()
     expect(gmailOnly.get('conv1')).toBeNull()
+    expect(telegramOnly.get('conv1')).toBeNull()
+  })
+
+  it('Telegram: lịch cũ (null) / tắt → không giới hạn thêm; lần chạy lỗi hay runChat ném lỗi → vẫn gỡ giới hạn', async () => {
+    startScheduledRun(schedule({ grants: { ...NO_GRANTS, telegram: true, telegramChats: null } }), 'u1', deps())
+    expect(telegramOnly.get('conv1')).toBeNull()
+
+    const failing: RunnerDeps = {
+      ...deps(),
+      runChat: () => ({ requestId: 'r1', done: Promise.reject(new Error('cli')) })
+    }
+    const h = startScheduledRun(schedule({ grants: { ...NO_GRANTS, telegram: true, telegramChats: ['1001'] } }), 'u1', failing)
+    expect(telegramOnly.get('conv1')).toMatchObject({ chatIds: ['1001'] })
+    await expect(h.done).rejects.toThrow('cli')
+    expect(telegramOnly.get('conv1')).toBeNull()
+
+    const throwing: RunnerDeps = {
+      ...deps(),
+      runChat: () => {
+        throw new Error('spawn')
+      }
+    }
+    expect(() => startScheduledRun(schedule({ grants: { ...NO_GRANTS, telegram: true, telegramChats: ['1002'] } }), 'u1', throwing)).toThrow('spawn')
+    expect(telegramOnly.get('conv1')).toBeNull()
   })
 
   it('không quyền nào → không tool của app (vẫn chặn ở registry với danh sách rỗng)', () => {
