@@ -29,7 +29,7 @@ export type SchedulesIpcDeps = {
   /** Chỉ e2e: hộp chọn thư mục giả. */
   fakeFolder?: () => string | null
   /** Chỉ e2e (đồng hồ giả): tua đồng hồ, giả máy thức dậy, nhấn phím dừng. */
-  test?: { advance(ms: number): void; sleep(ms: number): void; hotkey(): void }
+  test?: { advance(ms: number): void; sleep(ms: number): void; hotkey(): void; legacyTelegram(id: string): void }
 }
 
 const S = { changes: 'schedules' } as const
@@ -141,5 +141,6 @@ export function registerSchedulesIpc(deps: SchedulesIpcDeps): void {
     handle(IPC.schedulesTestAdvance, z.number().int().min(0).max(30 * 24 * 60 * 60 * 1000), (ms) => t.advance(ms), SC)
     handle(IPC.schedulesTestResume, z.number().int().min(0).max(30 * 24 * 60 * 60 * 1000), (ms) => t.sleep(ms), SC)
     handle(IPC.schedulesTestHotkey, z.undefined(), () => t.hotkey(), SC)
+    handle(IPC.schedulesTestLegacyTelegram, idSchema, (id) => t.legacyTelegram(id), SC)
   }
 }

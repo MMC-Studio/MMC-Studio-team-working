@@ -36,7 +36,8 @@ export const integrationsApi: IntegrationsApi = {
     test: {
       advance: (ms) => ipcRenderer.invoke(IPC.schedulesTestAdvance, ms),
       sleep: (ms) => ipcRenderer.invoke(IPC.schedulesTestResume, ms),
-      hotkey: () => ipcRenderer.invoke(IPC.schedulesTestHotkey)
+      hotkey: () => ipcRenderer.invoke(IPC.schedulesTestHotkey),
+      legacyTelegram: (id) => ipcRenderer.invoke(IPC.schedulesTestLegacyTelegram, id)
     }
   },
   pluginStore: {
