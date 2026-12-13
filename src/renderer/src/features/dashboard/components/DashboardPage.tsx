@@ -4,26 +4,23 @@ import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { TeamGate } from '@renderer/components/TeamGate'
 import { UserAvatar } from '@renderer/components/UserAvatar'
+import { Badge } from '@renderer/components/ui/badge'
+import { Card, CardBody, CardHeader } from '@renderer/components/ui/card'
 import { Select } from '@renderer/components/ui/input'
+import { Progress } from '@renderer/components/ui/progress'
+import { StatCard } from '@renderer/components/ui/stat-card'
 import { useTeam } from '@renderer/stores/team'
 import { useProjects, useStatusEvents, useTeamRealtime, useTeamTasks } from '../../work/api'
 import { formatDate } from '../../work/components/helpers'
 import { addDays, burndown, isOverdue, localDate, progressBy, progressOf } from '../../work/logic'
 
-function Card({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+/** Khung một khối của trang: `Card` của kit, tiêu đề giữ thẻ `h2` cho trình đọc màn hình. */
+function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border bg-card p-4 ${className ?? ''}`}>
-      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-function Bar100({ percent }: { percent: number }) {
-  return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-      <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
-    </div>
+    <Card className={className}>
+      <CardHeader title={<h2 className="truncate">{title}</h2>} />
+      <CardBody>{children}</CardBody>
+    </Card>
   )
 }
 
@@ -71,6 +68,7 @@ function DashboardBody() {
   const overdue = tasks.filter((x) => isOverdue(x, today)).sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''))
   const [burnProject, setBurnProject] = useState<string>('')
   const selected = projects.find((p) => p.id === (burnProject || projects[0]?.id))
+  const hoursFormat = (n: number): string => n.toLocaleString(i18n.language, { maximumFractionDigits: 1 })
   const workload = members.map((m) => ({ name: m.display_name || '?', hours: byMember.get(m.id)?.openHours ?? 0 }))
 
   return (
@@ -79,23 +77,14 @@ function DashboardBody() {
         <h1 className="text-2xl font-semibold">{t('heading')}</h1>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            [t('summary.tasks'), total.total],
-            [t('summary.done'), `${total.percent}%`],
-            [t('summary.overdue'), total.overdue],
-            [t('summary.openHours'), total.openHours]
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-lg border bg-card p-4">
-              <div className="text-xs text-muted-foreground">{label}</div>
-              <div className="mt-1 text-2xl font-semibold" data-testid="stat">
-                {value}
-              </div>
-            </div>
-          ))}
+          <StatCard label={t('summary.tasks')} value={total.total} />
+          <StatCard label={t('summary.done')} value={total.percent} format={(n) => `${Math.round(n)}%`} />
+          <StatCard label={t('summary.overdue')} value={total.overdue} />
+          <StatCard label={t('summary.openHours')} value={total.openHours} format={hoursFormat} />
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          <Card title={t('byProject')}>
+          <Section title={t('byProject')}>
             {projects.length === 0 && <p className="text-sm text-muted-foreground">{t('noData')}</p>}
             <ul className="space-y-3">
               {projects.map((p) => {
@@ -108,14 +97,14 @@ function DashboardBody() {
                       </Link>
                       <span className="text-muted-foreground">{t('percent', pr)}</span>
                     </div>
-                    <Bar100 percent={pr.percent} />
+                    <Progress value={pr.percent} size="md" label={t('progressOf', { name: p.name })} />
                   </li>
                 )
               })}
             </ul>
-          </Card>
+          </Section>
 
-          <Card title={t('byMember')}>
+          <Section title={t('byMember')}>
             <ul className="space-y-3">
               {members.map((m) => {
                 const pr = byMember.get(m.id) ?? progressOf([], today)
@@ -127,15 +116,15 @@ function DashboardBody() {
                         <span className="truncate font-medium">{m.display_name}</span>
                         <span className="text-muted-foreground">{t('percent', pr)}</span>
                       </div>
-                      <Bar100 percent={pr.percent} />
+                      <Progress value={pr.percent} size="md" label={t('progressOf', { name: m.display_name })} />
                     </div>
                   </li>
                 )
               })}
             </ul>
-          </Card>
+          </Section>
 
-          <Card title={t('workload')}>
+          <Section title={t('workload')}>
             {workload.every((w) => w.hours === 0) ? (
               <p className="text-sm text-muted-foreground">{t('noData')}</p>
             ) : (
@@ -152,9 +141,9 @@ function DashboardBody() {
                 </BarChart>
               </ResponsiveContainer>
             )}
-          </Card>
+          </Section>
 
-          <Card title={t('overdueList')}>
+          <Section title={t('overdueList')}>
             {overdue.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('noOverdue')}</p>
             ) : (
@@ -167,15 +156,15 @@ function DashboardBody() {
                         {task.title}
                       </Link>
                       {who && <UserAvatar user={who} className="size-5 text-[10px]" />}
-                      <span className="text-xs text-destructive">{formatDate(task.due_date, i18n.language)}</span>
+                      <Badge variant="destructive">{formatDate(task.due_date, i18n.language)}</Badge>
                     </li>
                   )
                 })}
               </ul>
             )}
-          </Card>
+          </Section>
 
-          <Card title={t('burndown')} className="lg:col-span-2">
+          <Section title={t('burndown')} className="lg:col-span-2">
             {selected ? (
               <div className="space-y-2">
                 <Select aria-label={t('burndownProject')} className="h-8 w-60 text-sm" value={selected.id} onChange={(e) => setBurnProject(e.target.value)}>
@@ -190,7 +179,7 @@ function DashboardBody() {
             ) : (
               <p className="text-sm text-muted-foreground">{t('noData')}</p>
             )}
-          </Card>
+          </Section>
         </div>
       </div>
     </div>

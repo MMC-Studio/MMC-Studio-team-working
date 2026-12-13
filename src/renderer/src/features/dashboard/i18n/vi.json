@@ -18,5 +18,6 @@
   "ideal": "Lý tưởng",
   "noData": "Chưa có dữ liệu.",
   "percent": "{{percent}}% ({{done}}/{{total}})",
+  "progressOf": "Tiến độ: {{name}}",
   "hours": "{{hours}} giờ"
 }

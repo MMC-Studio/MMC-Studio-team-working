@@ -18,5 +18,6 @@
   "ideal": "Ideal",
   "noData": "No data yet.",
   "percent": "{{percent}}% ({{done}}/{{total}})",
+  "progressOf": "Progress: {{name}}",
   "hours": "{{hours}} h"
 }
