@@ -81,8 +81,10 @@ export function registerConnectorsIpc({
   handle(IPC.telegramPassword, telegramPasswordSchema, (pw) => safe(() => telegram.checkPassword(pw)), T)
   handle(IPC.telegramCancelLogin, none, () => safe(() => telegram.cancelLogin()), T)
   handle(IPC.telegramLogout, none, () => safe(() => telegram.logout()), T)
-  // Tải danh sách chat có thể phát hiện phiên bị thu hồi → cũng báo đồng bộ.
-  handle(IPC.telegramChats, z.boolean().optional(), (force) => safe(() => telegram.chats(force ?? false)), T)
+  // CHỈ ĐỌC → không khai báo `changes`: báo 'telegram' sau mỗi lần đọc làm nơi tải chat theo useSync('telegram')
+  // tự kích hoạt lại mình → vòng tải lặp không dứt (C1.2, form lịch hẹn trễ 2–3 giây). Phiên bị thu hồi phát hiện
+  // lúc đọc vẫn được báo: guard() ghi settings 'telegram' → settings.onChange → sync.changed('telegram').
+  handle(IPC.telegramChats, z.boolean().optional(), (force) => safe(() => telegram.chats(force ?? false)))
   handle(IPC.telegramSetLists, telegramListsSchema, (lists) => safe(() => telegram.setLists(lists)), T)
 
   handle(

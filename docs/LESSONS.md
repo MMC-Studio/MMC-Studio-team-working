@@ -85,6 +85,14 @@ File này **tự lớn lên theo thời gian**. Người hoặc AI sửa lỗi x
 
 **Mẫu có sẵn.** Ô nhập chính: `Composer` + `CodeBar` trong `src/renderer/src/features/chat/components/` (thư mục chính, quyền sửa có hộp xác nhận, thư mục phụ).
 
+### 1.6. IPC chỉ đọc không được khai báo `changes` — nếu không, `useSync` tự gọi lại mình mãi
+
+**Quy tắc.** Chỉ handler thật sự **đổi** trạng thái mới khai báo `{ changes: '<mục>' }`. Handler chỉ đọc (status, danh sách…) thì không, kể cả khi lúc đọc có thể phát hiện ra thay đổi: khi đó để chính chỗ thay đổi (ghi settings, `sync.changed`) tự báo. Trước khi tải dữ liệu theo `useSync('<mục>', …)`, kiểm tra IPC mình gọi KHÔNG báo đúng mục đó.
+
+**Vì sao.** C1.2: `telegram:chats` khai báo `changes: 'telegram'` vì "có thể phát hiện phiên bị thu hồi". Form lịch hẹn tải chat theo `useSync('telegram')` thì mỗi lần tải lại phát `telegram`, kích hoạt lần tải tiếp. Kết quả khoảng 1.100 lần gọi IPC mỗi giây khi form hoặc trang lịch đang mở, và người dùng thấy bấm trễ 2–3 giây. Test tự động không bắt được vì Telegram giả nhanh, giao diện vẫn kịp đổi trong 1 giây. Phiên bị thu hồi vốn đã được báo qua ghi settings `telegram` (`settings.onChange` → `sync.changed`).
+
+**Mẫu có sẵn.** `src/main/ipc/__tests__/connectors.test.ts` kiểm IPC chỉ đọc không khai báo `changes`.
+
 ---
 
 ## 2. Quyền & an toàn
