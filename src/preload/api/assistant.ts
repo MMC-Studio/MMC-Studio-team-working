@@ -196,5 +196,9 @@ export const assistantApi: AssistantApi = {
     stop: (sessionId) => ipcRenderer.invoke(IPC.autoEditsStop, { sessionId }),
     undo: (input) => ipcRenderer.invoke(IPC.autoEditsUndo, input),
     dismiss: (sessionId) => ipcRenderer.invoke(IPC.autoEditsDismiss, { sessionId })
+  },
+  teamDataTool: {
+    status: () => ipcRenderer.invoke(IPC.teamDataToolStatus),
+    setEnabled: (enabled) => ipcRenderer.invoke(IPC.teamDataToolSetEnabled, { enabled })
   }
 }

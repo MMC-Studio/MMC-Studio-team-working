@@ -128,7 +128,8 @@
   },
   "tools": {
     "screenshot": "screenshot",
-    "list_displays": "list displays"
+    "list_displays": "list displays",
+    "team_data": "read team data"
   },
   "expressive": {
     "button": "Emoji, GIFs and stickers",

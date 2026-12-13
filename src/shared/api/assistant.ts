@@ -8,6 +8,7 @@ import type {
   CommandsStatus
 } from '../commands'
 import type { ActionLogPage, ActionLogQuery } from '../actionLog'
+import type { TeamDataToolStatus } from '../assistantTeamData'
 import type { PrivacyStatus, ScheduleGrantKey } from '../privacy'
 import type {
   AutoEditOffer,
@@ -517,5 +518,10 @@ export interface AssistantApi {
     stop(sessionId: string): Promise<boolean>
     undo(input: AutoEditUndoInput): Promise<AutoEditUndoResult | null>
     dismiss(sessionId: string): Promise<boolean>
+  }
+  /** Trợ lý đọc dữ liệu team (A1.1): mặc định tắt, bật theo tài khoản đang dùng (renderer hỏi xác nhận trước). */
+  teamDataTool: {
+    status(): Promise<TeamDataToolStatus>
+    setEnabled(enabled: boolean): Promise<TeamDataToolStatus>
   }
 }

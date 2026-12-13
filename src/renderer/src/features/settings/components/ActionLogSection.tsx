@@ -1,4 +1,4 @@
-import { Box, FilePen, Mail, Plug, Shapes, SquareTerminal, type LucideIcon } from 'lucide-react'
+import { Box, FilePen, Mail, Plug, Shapes, SquareTerminal, Users, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -22,7 +22,7 @@ function blockedReason(detail: string | null, t: (key: string, opts?: Record<str
   return t(`actionLog.reasons.${code}`, { defaultValue: t('actionLog.reasons.unknown', { code }) })
 }
 
-const KIND_ICON: Record<ActionLogKind, LucideIcon> = { command: SquareTerminal, file_edit: FilePen, mcp: Plug, draft: Mail, unity: Box, blender: Shapes }
+const KIND_ICON: Record<ActionLogKind, LucideIcon> = { command: SquareTerminal, file_edit: FilePen, mcp: Plug, draft: Mail, unity: Box, blender: Shapes, team_data: Users }
 
 /**
  * Người dùng bấm đồng ý (một lần / luôn) → xanh lá; app tự chạy không ai bấm (auto) → tím, viền nét đứt — khác hẳn.

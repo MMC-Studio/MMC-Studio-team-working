@@ -128,7 +128,8 @@
   },
   "tools": {
     "screenshot": "chụp màn hình",
-    "list_displays": "xem danh sách màn hình"
+    "list_displays": "xem danh sách màn hình",
+    "team_data": "đọc dữ liệu team"
   },
   "expressive": {
     "button": "Emoji, GIF và sticker",
