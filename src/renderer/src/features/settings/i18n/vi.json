@@ -238,6 +238,11 @@
         "description": "Trợ lý được xin chạy một script Python bằng blender.exe bạn tự chọn, không mở giao diện. Đây là chạy code tuỳ ý — mỗi lần đều hiện trọn script để bạn duyệt. Chỉ có ở cuộc có quyền SỬA thư mục. Mặc định tắt.",
         "keywords": "blender python script background chay code 3d"
       },
+      "teamData": {
+        "label": "Trả lời câu hỏi về team",
+        "description": "Trợ lý được đọc task, thành viên và tiến độ của team đang chọn (chỉ đọc) để trả lời các câu như \"tuần này ai trễ hạn?\". Mỗi lần đọc được ghi vào nhật ký thao tác. Mặc định tắt.",
+        "keywords": "team du lieu tre han tien do task thanh vien hoi dap nhom"
+      },
       "plugins": {
         "label": "Plugin",
         "description": "Skill, Gmail, Telegram, MCP server và kết nối agent — cài, bật / tắt và cấu hình ở trang Plugin.",
@@ -348,7 +353,8 @@
       "mcp": "Tool MCP",
       "draft": "Nháp",
       "unity": "Unity",
-      "blender": "Blender"
+      "blender": "Blender",
+      "team_data": "Dữ liệu team"
     },
     "decisions": {
       "approved": "Đồng ý",
@@ -378,6 +384,16 @@
       "exists": "File đã có sẵn",
       "too_large": "File quá lớn",
       "write_failed": "Không ghi được file",
+      "not_ready": "App đang khởi động, chưa biết tài khoản",
+      "not_signed_in": "Chưa đăng nhập tài khoản team",
+      "no_team": "Chưa chọn team",
+      "renderer_unavailable": "Cửa sổ app đang đóng",
+      "account_changed": "Vừa đổi tài khoản",
+      "team_changed": "Vừa đổi team đang chọn",
+      "not_allowed": "Không có quyền xem dữ liệu này",
+      "network_error": "Lỗi mạng",
+      "invalid_response": "Dữ liệu trả về không hợp lệ",
+      "busy": "Quá nhiều yêu cầu cùng lúc",
       "unknown": "Lý do: {{code}}"
     }
   },
@@ -415,5 +431,14 @@
     "readWriteAsk": "Đọc + sửa (luôn hỏi)",
     "revokeExtraFolder": "Thu hồi thư mục phụ {{path}}",
     "revokeFolderExtrasHint": "Thu hồi thư mục chính gỡ luôn các thư mục phụ"
+  },
+  "teamData": {
+    "confirmTitle": "Cho trợ lý đọc dữ liệu team?",
+    "confirmBody": "Khi bật, trợ lý tự đọc dữ liệu team mỗi khi bạn hỏi về team, không hỏi lại từng lần.",
+    "rule1": "Trợ lý đọc task, tên thành viên và tiến độ của team đang chọn.",
+    "rule2": "Chỉ đọc: trợ lý không tạo, sửa hay xoá gì trong team.",
+    "rule3": "Dữ liệu đọc được gửi cho Claude như nội dung chat, kể cả tên và task của thành viên khác.",
+    "rule4": "Trợ lý chỉ thấy những gì bạn vốn đã thấy trong app. Lịch hẹn không dùng được quyền này.",
+    "enable": "Bật"
   }
 }

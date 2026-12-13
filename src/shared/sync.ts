@@ -31,7 +31,8 @@ export const SYNC_TOPICS = [
   'commands',
   'actionLog',
   'commandRuns',
-  'autoEdits'
+  'autoEdits',
+  'teamData'
 ] as const
 
 export type SyncTopic = (typeof SYNC_TOPICS)[number]
@@ -59,5 +60,6 @@ export const SETTINGS_TOPICS: Record<string, SyncTopic> = {
   expressiveRecent: 'expressiveRecent',
   schedules: 'schedules',
   commands: 'commands',
-  commandApps: 'commands'
+  commandApps: 'commands',
+  teamData: 'teamData'
 }

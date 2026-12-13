@@ -41,6 +41,7 @@ export const SETTING_ITEMS: SettingItem[] = [
   { id: 'commands', tab: 'capabilities' },
   { id: 'commandsUnity', tab: 'capabilities' },
   { id: 'commandsBlender', tab: 'capabilities' },
+  { id: 'teamData', tab: 'capabilities' },
   { id: 'schedules', tab: 'capabilities' },
   { id: 'scheduleTray', tab: 'capabilities' },
   { id: 'plugins', tab: 'connections' },

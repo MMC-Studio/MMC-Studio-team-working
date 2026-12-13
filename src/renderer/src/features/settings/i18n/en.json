@@ -238,6 +238,11 @@
         "description": "The assistant may ask to run a Python script with the blender.exe you choose, without the UI. This runs arbitrary code — every run shows the full script for your approval. Only in conversations with EDIT access to the folder. Off by default.",
         "keywords": "blender python script background run code 3d"
       },
+      "teamData": {
+        "label": "Answer questions about the team",
+        "description": "The assistant may read tasks, members and progress of the selected team (read-only) to answer questions like \"who is overdue this week?\". Every read is recorded in the action log. Off by default.",
+        "keywords": "team data overdue progress task member"
+      },
       "plugins": {
         "label": "Plugins",
         "description": "Skills, Gmail, Telegram, MCP servers and agent connections — install, turn on / off and configure on the Plugins page.",
@@ -348,7 +353,8 @@
       "mcp": "MCP tool",
       "draft": "Draft",
       "unity": "Unity",
-      "blender": "Blender"
+      "blender": "Blender",
+      "team_data": "Team data"
     },
     "decisions": {
       "approved": "Approved",
@@ -378,6 +384,16 @@
       "exists": "File already exists",
       "too_large": "File too large",
       "write_failed": "Could not write the file",
+      "not_ready": "App is starting, account not known yet",
+      "not_signed_in": "Not signed in to a team account",
+      "no_team": "No team selected",
+      "renderer_unavailable": "App window is closed",
+      "account_changed": "Account just changed",
+      "team_changed": "Selected team just changed",
+      "not_allowed": "No permission to view this data",
+      "network_error": "Network error",
+      "invalid_response": "Invalid data returned",
+      "busy": "Too many requests at once",
       "unknown": "Reason: {{code}}"
     }
   },
@@ -415,5 +431,14 @@
     "readWriteAsk": "Read + edit (always asks)",
     "revokeExtraFolder": "Revoke extra folder {{path}}",
     "revokeFolderExtrasHint": "Revoking the main folder also removes the extra folders"
+  },
+  "teamData": {
+    "confirmTitle": "Let the assistant read team data?",
+    "confirmBody": "When on, the assistant reads team data whenever you ask about the team, without asking each time.",
+    "rule1": "The assistant reads tasks, member names and progress of the selected team.",
+    "rule2": "Read-only: the assistant cannot create, edit or delete anything in the team.",
+    "rule3": "What it reads is sent to Claude as chat content, including other members’ names and tasks.",
+    "rule4": "The assistant only sees what you can already see in the app. Schedules cannot use this permission.",
+    "enable": "Turn on"
   }
 }

@@ -72,7 +72,9 @@ export function createChat(env: BootEnv, deps: ChatDeps, late: LateRefs) {
         telegram.toolsFor(),
         scheduleProposals.toolsFor(),
         commandService.toolsFor(conversationId),
-        appRuns.toolsFor(conversationId)
+        appRuns.toolsFor(conversationId),
+        // Tạo sau ChatService (boot/ipc.ts) — chỉ gọi lúc chat, khi đó đã có.
+        late.teamDataTools.toolsFor()
       ]),
     expressive,
     voicePrompt: async (tease) => {
