@@ -8,11 +8,14 @@ import { Badge } from '@renderer/components/ui/badge'
 import { Card, CardBody, CardHeader } from '@renderer/components/ui/card'
 import { Select } from '@renderer/components/ui/input'
 import { Progress } from '@renderer/components/ui/progress'
+import { Segmented } from '@renderer/components/ui/segmented'
 import { StatCard } from '@renderer/components/ui/stat-card'
+import { METRIC_RANGES, type MetricRange } from '@shared/teamData'
 import { useTeam } from '@renderer/stores/team'
-import { useProjects, useStatusEvents, useTeamRealtime, useTeamTasks } from '../../work/api'
+import { useProjects, useStatusEvents, useTeamRealtime, useTeamStatusEvents, useTeamTasks } from '../../work/api'
 import { formatDate } from '../../work/components/helpers'
 import { addDays, burndown, isOverdue, localDate, progressBy, progressOf } from '../../work/logic'
+import { buildDashboardMetrics, loadRange, ratioPercent, saveRange } from '../metrics'
 
 /** Khung một khối của trang: `Card` của kit, tiêu đề giữ thẻ `h2` cho trình đọc màn hình. */
 function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
@@ -69,6 +72,26 @@ function DashboardBody() {
   const [burnProject, setBurnProject] = useState<string>('')
   const selected = projects.find((p) => p.id === (burnProject || projects[0]?.id))
   const hoursFormat = (n: number): string => n.toLocaleString(i18n.language, { maximumFractionDigits: 1 })
+  const history = useTeamStatusEvents(currentTeamId).data
+  // Lựa chọn vừa bấm chỉ áp cho team đang xem; đổi team → đọc lựa chọn đã lưu của team đó.
+  const [picked, setPicked] = useState<{ teamId: string | null; range: MetricRange } | null>(null)
+  const range = picked?.teamId === currentTeamId ? picked.range : loadRange(window.localStorage, currentTeamId)
+  const chooseRange = (r: MetricRange): void => {
+    setPicked({ teamId: currentTeamId, range: r })
+    saveRange(window.localStorage, currentTeamId, r)
+  }
+  const metrics = useMemo(
+    () =>
+      buildDashboardMetrics(
+        tasks,
+        history,
+        members.map((m) => m.id),
+        range,
+        new Date()
+      ),
+    [tasks, history, members, range]
+  )
+  const ratioHint = (r: { numerator: number; denominator: number }): string => t('metrics.ratio', r)
   const workload = members.map((m) => ({ name: m.display_name || '?', hours: byMember.get(m.id)?.openHours ?? 0 }))
 
   return (
@@ -82,6 +105,41 @@ function DashboardBody() {
           <StatCard label={t('summary.overdue')} value={total.overdue} />
           <StatCard label={t('summary.openHours')} value={total.openHours} format={hoursFormat} />
         </div>
+
+        <section className="space-y-3" aria-labelledby="dashboard-range-heading">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="dashboard-range-heading" className="text-sm font-medium">
+              {t('metrics.heading')}
+            </h2>
+            <Segmented
+              label={t('range.label')}
+              value={range}
+              onValueChange={chooseRange}
+              items={METRIC_RANGES.map((r) => ({ value: r, label: t(`range.${r}`), testId: `range-${r}` }))}
+              testId="dashboard-range"
+            />
+          </div>
+          <div className="grid gap-3 md:grid-cols-3" data-testid="range-metrics">
+            <StatCard
+              label={t('metrics.completed')}
+              value={metrics.completed.value}
+              delta={metrics.completed.delta}
+              hint={t(`metrics.previous.${range}`, { count: metrics.completed.previous })}
+            />
+            <StatCard
+              label={t('metrics.onTime')}
+              value={ratioPercent(metrics.onTime)}
+              format={(n) => `${Math.round(n)}%`}
+              hint={ratioHint(metrics.onTime)}
+            />
+            <StatCard
+              label={t('metrics.firstPass')}
+              value={ratioPercent(metrics.firstPass)}
+              format={(n) => `${Math.round(n)}%`}
+              hint={ratioHint(metrics.firstPass)}
+            />
+          </div>
+        </section>
 
         <div className="grid gap-5 lg:grid-cols-2">
           <Section title={t('byProject')}>
@@ -114,7 +172,11 @@ function DashboardBody() {
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex justify-between text-sm">
                         <span className="truncate font-medium">{m.display_name}</span>
-                        <span className="text-muted-foreground">{t('percent', pr)}</span>
+                        <span className="text-muted-foreground">
+                          {t(`metrics.memberDone.${range}`, { count: metrics.completedByMember.get(m.id) ?? 0 })}
+                          {' · '}
+                          {t('percent', pr)}
+                        </span>
                       </div>
                       <Progress value={pr.percent} size="md" label={t('progressOf', { name: m.display_name })} />
                     </div>
