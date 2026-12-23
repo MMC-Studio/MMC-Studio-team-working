@@ -2,7 +2,7 @@
 name: release-update
 description: Quy trình phát hành phiên bản mới của MMC studio lên GitHub Releases để app của các thành viên tự cập nhật (electron-builder + electron-updater + GitHub Actions). Dùng khi cần release, bump version, hoặc sửa pipeline CI/CD.
 metadata:
-  last_verified: 2026-11-05
+  last_verified: 2026-12-23
   review_every_days: 30
   depends_on:
     - file:.github/workflows/release.yml
@@ -16,7 +16,7 @@ metadata:
     - npm:electron-builder
     - npm:electron-updater
     - cmd:git
-    - url:https://github.com/phanduongthien/team-working/releases
+    - url:https://github.com/MMC-Studio/MMC-Studio-team-working/releases
 ---
 
 # Release & auto-update

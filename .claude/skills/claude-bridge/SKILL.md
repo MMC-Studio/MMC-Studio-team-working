@@ -2,7 +2,7 @@
 name: claude-bridge
 description: Quy ước gọi Claude từ app (ClaudeCliProvider / AnthropicApiProvider) — spawn Claude Code CLI headless, parse stream-json, resume session, chèn system prompt (tên trợ lý, tính cách, memory). Dùng khi viết hoặc sửa bất kỳ code nào gọi AI.
 metadata:
-  last_verified: 2026-11-20
+  last_verified: 2026-12-23
   review_every_days: 14
   depends_on:
     - file:src/main/ai/claudeCli.ts
@@ -27,23 +27,28 @@ Code: `src/main/ai/` (provider, parser, args, system prompt, skills) và `src/ma
 ## Interface chung
 ```ts
 interface AIProvider {
+  readonly id: string;
+  readonly stateful: boolean; // false → ChatService gửi kèm history
   isAvailable(): Promise<{ ok: boolean; reason?: string }>;
   chat(req: ChatRequest, signal: AbortSignal): AsyncIterable<ChatEvent>;
 }
 type ChatEvent =
   | { type: 'session'; sessionId: string }
+  | { type: 'compact' }   // chỉ trong main: CLI vừa tóm tắt session → lượt sau gửi lại ngữ cảnh
   | { type: 'text'; delta: string }
-  | { type: 'tool'; name: string; input: unknown }
+  | { type: 'tool'; name: string; input: unknown; auto?: boolean }
   | { type: 'done'; usage?: ChatUsage }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'final'; … } | { type: 'reactions'; … };  // chỉ main → renderer
 ```
+Nguồn sự thật: `src/shared/ai.ts`.
 Renderer chỉ thấy `ChatEvent` qua IPC `chat:event` — không bao giờ thấy chi tiết CLI. `session` không gửi ra renderer. Dừng phản hồi = `error` với message `aborted`.
 
 ## ClaudeCliProvider (mặc định)
 - Args dựng bằng hàm thuần `buildCliArgs()` (`claudeCli.ts`):
-  `claude -p --output-format stream-json --verbose --include-partial-messages --restricted --strict-mcp-config --tools <list> (--system-prompt-file | --append-system-prompt-file) <file> [--allowedTools <list>] [--resume <id>]`
+  `claude -p --output-format stream-json --verbose --include-partial-messages --restricted --strict-mcp-config --tools <list> (--system-prompt-file | --append-system-prompt-file) <file> [--allowedTools <list>] [--mcp-config <file> [--permission-prompt-tool <tool>]] [--add-dir <dir>…] [--resume <id>] [--no-session-persistence] [--model haiku] [--max-turns <n>]`
 - **Prompt đi qua stdin**, system prompt ghi ra file tạm → args chỉ chứa cờ cố định, UUID, tên tool, đường dẫn. Không bao giờ ghép chuỗi người dùng vào dòng lệnh.
-- `--restricted`: bỏ qua settings/hook/project của người dùng, **tắt auto-memory của CLI** (trí nhớ do app quản lý qua bước duyệt). `--strict-mcp-config`: không nạp MCP.
+- `--restricted`: bỏ qua settings/hook/project của người dùng, **tắt auto-memory của CLI** (trí nhớ do app quản lý qua bước duyệt). `--strict-mcp-config`: không nạp MCP của người dùng; chỉ server app đưa qua `--mcp-config` (`twperm`, `mmc`, connector).
 - **Không dùng `--bare`** (bắt buộc API key, không dùng được subscription). Không dùng `--dangerously-skip-permissions`.
 - Chế độ thường thay system prompt (`--system-prompt-file`); chế độ Code giữ prompt mặc định của Claude Code (`--append-system-prompt-file`).
 - Windows: tìm bằng `where.exe claude`, ưu tiên `.exe`; shim `.cmd` chạy qua `cmd.exe /d /s /c` với `buildCmdLine()` (từ chối ký tự đặc biệt). Abort dùng `taskkill /T /F` để dừng cả cây tiến trình.
@@ -92,9 +97,9 @@ Khi vượt giới hạn: cắt ngữ cảnh thêm → cắt skill → bỏ bớ
 Nguồn sự thật là code; bảng này để health-check so khớp và biết cần kiểm chứng lại gì.
 | Giá trị | Hiện tại | Ở đâu | Kiểm chứng gần nhất |
 |---|---|---|---|
-| Claude Code CLI | 2.1.318 | máy dev | 2026-11-05 |
-| `--system-prompt-file`, `--append-system-prompt-file` | cờ **ẩn** khỏi `claude --help` nhưng vẫn chạy | `claudeCli.ts` | 2026-11-05, chạy thật với `-p --restricted --tools ""` |
-| Format stream-json | fixture trong `src/main/ai/__fixtures__/` | `streamJsonParser.ts` | 2026-10-28 (theo git log fixture) |
+| Claude Code CLI | 2.1.357 | máy dev | 2026-12-23 |
+| `--system-prompt-file`, `--append-system-prompt-file` | cờ **ẩn** khỏi `claude --help` nhưng vẫn chạy | `claudeCli.ts` | 2026-12-23, chạy thật với `-p --restricted --tools ""` (CLI 2.1.357) |
+| Format stream-json | fixture trong `src/main/ai/__fixtures__/` | `streamJsonParser.ts` | 2026-12-23, chạy thật: khớp fixture, `system/status` bị bỏ qua |
 | Phản hồi permission-prompt-tool `{behavior, updatedInput}` | như trên | `permission-mcp.cjs` | CLI 2.1.312 |
 | `--resume` giữ system prompt của lượt tạo session (bỏ qua file mới) | CLI 2.1.329 | `chatService.ts` `sessionStale()` | 2026-11-20, chạy thật 4 lượt Haiku |
 | Model API | `claude-opus-5-5` | `ANTHROPIC_MODEL` | chưa gọi thật (giá trị đọc từ code 2026-11-05) |

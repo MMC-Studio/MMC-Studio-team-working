@@ -1,6 +1,6 @@
 <!--
 metadata:
-  last_verified: 2026-11-05
+  last_verified: 2026-12-23
   review_every_days: 30
   depends_on:
     - file:package.json
@@ -22,8 +22,8 @@ App desktop Windows (Electron + React + TypeScript) — trợ lý AI cho học t
 
 ## Lệnh thường dùng
 - `npm run dev` — chạy app ở chế độ dev
-- `npm run lint` / `npm run typecheck` / `npm test` — phải pass trước mỗi commit
-- `npm run test:e2e` — build + Playwright for Electron (thêm `E2E_REAL_CLI=1` để chat thật qua Claude, tốn hạn mức)
+- `npm run lint` / `npm run typecheck` / `npm test` — trong lúc làm chỉ chạy test liên quan phần vừa sửa (`npx vitest run <đường dẫn>`); chạy đủ cả ba một lần trước khi push, phải pass
+- `npm run test:e2e` — build + Playwright for Electron (`E2E_REAL_CLI=1` chat thật qua Claude, tốn hạn mức: chỉ dùng khi được yêu cầu)
 - `npm run build:win` — build installer Windows (cục bộ, không publish; phát hành thật qua tag `v*` → `.github/workflows/release.yml`, xem `docs/release.md`)
 - `npm run db:generate` — sinh migration Drizzle (local SQLite)
 - `npx supabase migration new <tên>` — tạo migration Supabase; test RLS chạy trong `npm test` (PGlite, không cần Docker)
@@ -51,11 +51,12 @@ App desktop Windows (Electron + React + TypeScript) — trợ lý AI cho học t
 - Thêm tính năng: dùng skill `add-feature-module`. Gọi Claude: skill `claude-bridge`. Đổi schema team: skill `supabase-migration`. Phát hành: skill `release-update`.
 
 ## Quy trình làm việc (cố định — không cần nhắc lại)
-- KHÔNG tự merge PR, KHÔNG tạo / sửa Release, không push lên `main`. Người dùng tự merge.
+- Không tự merge PR, không tạo / sửa Release, không push lên `main`. Người dùng tự merge, vì repo public và cả team tự cập nhật từ Releases.
 - Mỗi việc làm trên nhánh mới tạo từ `main` mới nhất, mở PR riêng.
 - Trước khi sửa file trong bảng "File nóng" (`CONTRIBUTING.md` → Làm việc song song), kiểm tra người giữ và ghi trong mô tả PR là đã đụng file nào. Tài liệu giao việc nằm ở `docs/tasks/`.
 - Kiểm tra lint / typecheck / test bằng **mã thoát** của lệnh, không lọc chữ trong output.
-- Chạy e2e cả ở chế độ không có Claude CLI (bỏ `~/.local/bin` khỏi PATH; dùng `MMC_FAKE_*` cho phần cần Claude / giọng nói).
+- Chỉ chạy e2e khi đổi UI, IPC hoặc phần gọi Claude, một lần trước khi push, cả ở chế độ không có Claude CLI (bỏ `~/.local/bin` khỏi PATH; dùng `MMC_FAKE_*` cho phần cần Claude / giọng nói). Việc khác để CI chạy, vì e2e phải build cả app và chạy lâu.
+- Chỉ làm việc được giao; việc khác thấy cần làm thì ghi ở cuối báo cáo. Không đo hiệu năng hay chạy lại test đã pass khi code chưa đổi, trừ khi được yêu cầu, vì chỉ tốn thời gian và hạn mức. Riêng lỗi khó tái hiện hoặc thay đổi rủi ro (migration, RLS, phát hành, dữ liệu người dùng) thì kiểm tra kỹ đến khi chắc chắn, vì sai ở đó khó gỡ.
 - Push xong chờ CI xanh rồi mới báo, kèm danh sách test tay (bấm gì, phải thấy gì).
 - Danh sách test tay luôn mở đầu bằng bước: **tắt hẳn MMC studio đang chạy** (cả icon dưới khay, cả bản `win-unpacked`) — app chỉ cho chạy một bản, nên `npm run dev` sẽ tự tắt và hiện lại cửa sổ cũ, người dùng test nhầm bản cũ.
 - Trả lời người dùng ngắn gọn; tiến độ và quyết định ghi trong `docs/PROGRESS.md`.
