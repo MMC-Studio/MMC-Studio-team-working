@@ -16,7 +16,7 @@ App tự cập nhật từ **GitHub Releases** (electron-builder + electron-upda
 
 1. **Remote & đẩy code**
    ```powershell
-   git remote add origin https://github.com/phanduongthien/team-working.git
+   git remote add origin https://github.com/MMC-Studio/MMC-Studio-team-working.git
    git push -u origin main
    ```
 2. **Settings → Secrets and variables → Actions → Secrets**
@@ -32,7 +32,7 @@ App tự cập nhật từ **GitHub Releases** (electron-builder + electron-upda
    - Require status checks to pass: `Lint, typecheck, test` (và `E2E smoke (Electron)`).
    - Block force pushes, restrict deletions.
 5. `.github/CODEOWNERS` đang để `@phanduongthien` — thêm người duyệt khác nếu cần.
-6. Muốn nút "Mở trang tạo issue" chạy ở bản dev: thêm `VITE_GITHUB_REPO=phanduongthien/team-working` vào `.env` (bản release tự điền).
+6. Muốn nút "Mở trang tạo issue" chạy ở bản dev: thêm `VITE_GITHUB_REPO=MMC-Studio/MMC-Studio-team-working` vào `.env` (bản release tự điền).
 
 ## Project Supabase production
 
@@ -49,7 +49,9 @@ App tự cập nhật từ **GitHub Releases** (electron-builder + electron-upda
 4. `npm version <x.y.z>` → tạo commit + tag `vX.Y.Z`.
 5. Có migration Supabase mới? `npx supabase db push` lên prod **trước**, migration phải tương thích với bản app cũ.
 6. `git push origin main --follow-tags` → theo dõi tab Actions → duyệt environment `production` nếu có.
-7. Workflow tạo release (ghi chú lấy từ mục tương ứng trong CHANGELOG) rồi tải lên `team-working-x.y.z-setup.exe`, `.blockmap`, `latest.yml`. Kiểm tra: mỗi tag chỉ có **một** release và link `https://github.com/phanduongthien/team-working/releases/download/vX.Y.Z/latest.yml` tải được.
+7. Workflow tạo release (ghi chú lấy từ mục tương ứng trong CHANGELOG) rồi tải lên `team-working-x.y.z-setup.exe`, `.blockmap`, `latest.yml`. Kiểm tra: mỗi tag chỉ có **một** release và link `https://github.com/MMC-Studio/MMC-Studio-team-working/releases/download/vX.Y.Z/latest.yml` tải được.
+
+   Bản 0.5.0 trở về trước được build khi repo còn là `phanduongthien/team-working`, nên chỉ cập nhật được nhờ GitHub chuyển hướng từ tên cũ. Đừng tạo lại repo `phanduongthien/team-working` và đừng đổi tên tài khoản đó, vì các máy đó sẽ mất cập nhật.
 
 ## Chưa ký số (code signing) — ảnh hưởng và cách xử lý
 
