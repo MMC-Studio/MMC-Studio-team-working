@@ -3,7 +3,7 @@ name: health-check
 description: Kiểm tra "rot" của cấu hình agent (CLAUDE.md, skill trong .claude/skills) — phụ thuộc hỏng, skill quá hạn review, rule mâu thuẫn/trùng/nặng tay — rồi đề xuất bản sửa dạng diff để người dùng duyệt từng cái. Gọi bằng /health-check.
 disable-model-invocation: true
 metadata:
-  last_verified: 2026-11-05
+  last_verified: 2026-12-23
   review_every_days: 30
   depends_on:
     - file:.claude/hooks/rot-check.mjs

@@ -2,7 +2,7 @@
 name: supabase-migration
 description: Cách thay đổi schema dữ liệu team trên Supabase an toàn — migration, Row Level Security theo vai trò Owner/Manager/Member, test quyền. Dùng khi thêm/sửa bảng, cột, policy của dữ liệu dùng chung.
 metadata:
-  last_verified: 2026-11-05
+  last_verified: 2026-12-23
   review_every_days: 30
   depends_on:
     - file:supabase/migrations
