@@ -2,7 +2,7 @@
 name: add-feature-module
 description: Cách thêm một tính năng mới vào MMC studio theo kiến trúc module (UI, store, IPC, migration, test, đăng ký registry). Dùng khi người dùng hoặc thành viên team muốn thêm/phát triển tính năng mới.
 metadata:
-  last_verified: 2026-11-05
+  last_verified: 2026-12-23
   review_every_days: 30
   depends_on:
     - file:src/renderer/src/features/registry.ts
