@@ -1,6 +1,7 @@
 /**
- * Kiểu dữ liệu schema Supabase (khớp supabase/migrations). Khi đã link CLI có thể sinh lại:
- *   npx supabase gen types typescript --linked > src/shared/supabase.types.ts
+ * Kiểu dữ liệu schema Supabase (khớp supabase/migrations). File viết tay và import kiểu từ
+ * `./schemas`, nên cập nhật bằng tay mỗi khi đổi migration; đừng sinh đè. Muốn đối chiếu thì
+ * sinh ra file tạm rồi so: npx supabase gen types typescript --linked > <file tạm>
  */
 import type { ProjectStatus, TaskPriority, TaskStatus, TeamRole } from './schemas'
 

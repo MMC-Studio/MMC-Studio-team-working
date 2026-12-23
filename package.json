@@ -9,7 +9,7 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/phanduongthien/team-working.git"
+    "url": "https://github.com/MMC-Studio/MMC-Studio-team-working.git"
   },
   "scripts": {
     "dev": "npm run build:artifact-runtime && electron-vite dev",

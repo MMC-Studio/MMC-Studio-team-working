@@ -1,6 +1,7 @@
 # Đóng gói Windows (NSIS) + tự cập nhật qua GitHub Releases.
-# Cấu hình publish (GitHub owner/repo) truyền qua -c.publish.* trong .github/workflows/release.yml,
-# để build cục bộ không cần biết repo; bản build cục bộ vì vậy không tự cập nhật.
+# Cấu hình publish của bản phát hành (GitHub owner/repo) truyền qua -c.publish.* trong .github/workflows/release.yml.
+# Build cục bộ không có publish ở đây nên electron-builder lấy repo từ `repository` trong package.json:
+# bản build cục bộ vẫn tự cập nhật từ GitHub Releases của repo đó.
 appId: com.phanduongthien.teamworking
 productName: MMC studio
 directories:
